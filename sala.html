@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La sala · Teatro Proscenio</title>
+<meta name="claude:search" content="Sitio de teatro multipágina con recorrido 3D donde se abre el telón, temporada de obras, ficha de cada obra, calendario, plano por zonas, abonos, escuela, alquiler de salas y compra de entradas con QR. Burdeos y dorado, estilo teatro a la italiana.">
+<meta name="description" content="Conoce la sala principal del Teatro Proscenio: platea, palcos y balcón, con precios por zona.">
+<meta name="theme-color" content="#0c0507">
+<meta property="og:title" content="La sala · Teatro Proscenio">
+<meta property="og:description" content="Conoce la sala principal del Teatro Proscenio: platea, palcos y balcón, con precios por zona.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.higgs.ai">
+<link rel="stylesheet" href="css/estilo.css">
+
+</head>
+<body data-pagina="sala">
+<main id="contenido">
+<section class="cabecera">
+  <div class="cabecera-foto" id="sala-foto"></div>
+  <div class="cabecera-texto"><p class="antetitulo">La sala</p><h1 class="titulo">480 butacas,<br><em>ninguna lejos</em></h1><p class="bajada">Una sala a la italiana con platea, palcos laterales y balcón.</p></div>
+</section>
+<section class="bloque" id="plano">
+  <div class="sala-intro">
+    <div><p class="antetitulo">Plano por zonas</p><h2 class="titulo">Elige dónde sentarte</h2><p class="texto">Toca una zona en el plano o en la lista. El precio cambia según la obra y la zona.</p><ul class="zonas-lista" id="zonas-lista"></ul></div>
+    <figure class="plano-grande" id="plano-grande" aria-label="Plano del teatro por zonas"></figure>
+  </div>
+</section>
+<section class="bloque bloque-oscuro">
+  <div class="dos-columnas">
+    <figure class="foto-marco" id="foto-publico"></figure>
+    <div><p class="antetitulo">Para todos</p><h2 class="titulo">Accesible y cómoda</h2><ul class="lista-check"><li>Rampa y 8 espacios para sillas de ruedas en platea</li><li>Aire acondicionado y butacas tapizadas</li><li>Estacionamiento vigilado frente al teatro</li><li>Cafetería y bar en el foyer antes de cada función</li></ul></div>
+  </div>
+</section>
+</main>
+<script type="module" src="js/paginas.js"></script>
+</body>
+</html>

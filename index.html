@@ -2,204 +2,64 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teatro Proscenio · Temporada y entradas en Lechería</title>
-<meta name="claude:search" content="Sitio de teatro con recorrido 3D: el telón rojo se abre y los cañones iluminan el escenario. Temporada de obras, calendario de funciones, plano por zonas, compra de entradas con QR, abonos, escuela y alquiler de salas. Estilo clásico de teatro a la italiana, burdeos y dorado.">
+<meta name="claude:search" content="Sitio de teatro multipágina con recorrido 3D donde se abre el telón, temporada de obras, ficha de cada obra, calendario, plano por zonas, abonos, escuela, alquiler de salas y compra de entradas con QR. Burdeos y dorado, estilo teatro a la italiana.">
 <meta name="description" content="Temporada de teatro, ballet, musicales y comedia en Lechería. Elige tu zona, compra tu entrada y recíbela por WhatsApp. Demo de Qiu Agency.">
 <meta name="theme-color" content="#0c0507">
-<meta property="og:title" content="Teatro Proscenio · Se abre el telón">
-<meta property="og:description" content="Temporada, plano por zonas y entradas en un minuto. Demo de Qiu Agency.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:title" content="Teatro Proscenio · Temporada y entradas en Lechería">
+<meta property="og:description" content="Temporada de teatro, ballet, musicales y comedia en Lechería. Elige tu zona, compra tu entrada y recíbela por WhatsApp. Demo de Qiu Agency.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.higgs.ai">
 <link rel="stylesheet" href="css/estilo.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
-<body>
-<a class="saltar" href="#temporada">Ir a la temporada</a>
-
-<header class="barra" id="barra">
-  <a class="marca" href="#" aria-label="Teatro Proscenio, inicio">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32V12q14-9 28 0v20" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 13q6 4 6 19M32 13q-6 4-6 19" fill="#8a1022" stroke="#8a1022" stroke-width="2"/></svg>
-    <span>Teatro <i>Proscenio</i></span>
-  </a>
-  <nav class="menu" aria-label="Principal">
-    <a href="#temporada">Temporada</a>
-    <a href="#calendario">Calendario</a>
-    <a href="#sala">La sala</a>
-    <a href="#abonos">Abonos</a>
-    <a href="#escuela">Escuela</a>
-    <a href="#alquiler">Alquiler</a>
-  </nav>
-  <button class="boton boton-luz" data-abrir-taquilla>Comprar entradas</button>
-</header>
-
-<main>
-  <section class="recorrido" id="recorrido" aria-label="Recorrido por el teatro">
-    <div class="recorrido-fijo">
-      <canvas id="escena" aria-hidden="true"></canvas>
-      <img class="recorrido-respaldo" src="img/hero.webp" alt="" onerror="this.remove()">
-      <div class="velo"></div>
-      <div class="capitulos">
-        <div class="capitulo activo" data-desde="0" data-hasta=".2">
-          <p class="antetitulo">Temporada 2026 – 2027</p>
-          <h1>Esta noche,<br><em>función</em></h1>
-          <p class="bajada">Desliza y toma asiento.</p>
-        </div>
-        <div class="capitulo" data-desde=".22" data-hasta=".44">
-          <h2>Se abre<br>el <em>telón</em></h2>
-          <p class="bajada">Teatro, ballet, musicales y comedia en el corazón de Lechería.</p>
-        </div>
-        <div class="capitulo" data-desde=".47" data-hasta=".68">
-          <h2>Platea, palco<br>o <em>balcón</em></h2>
-          <p class="bajada">Ves el plano, eliges tu zona y la entrada te llega al WhatsApp.</p>
-        </div>
-        <div class="capitulo" data-desde=".71" data-hasta=".87">
-          <h2>Silencio,<br><em>por favor</em></h2>
-          <p class="bajada">Las luces bajan. Todo lo demás desaparece.</p>
-        </div>
-        <div class="capitulo final" data-desde=".89" data-hasta="1.01">
-          <p class="antetitulo">En cartelera</p>
-          <h2 id="estreno-titulo">La Casa de las Mareas</h2>
-          <p class="bajada" id="estreno-bajada"></p>
-          <div class="acciones">
-            <button class="boton boton-luz" data-abrir-taquilla="la-casa-de-las-mareas">Comprar entradas</button>
-            <a class="boton boton-hueco" href="#temporada">Ver la temporada</a>
-          </div>
-        </div>
-      </div>
-      <div class="progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
-      <p class="pista" id="pista" aria-hidden="true">Desliza</p>
+<body data-pagina="inicio">
+<main id="contenido">
+<section class="recorrido" id="recorrido" aria-label="Recorrido por el teatro">
+  <div class="recorrido-fijo">
+    <canvas id="escena" aria-hidden="true"></canvas>
+    <div class="velo"></div>
+    <div class="capitulos">
+      <div class="capitulo activo" data-desde="0" data-hasta=".2"><p class="antetitulo">Temporada 2026 – 2027</p><h1>Esta noche,<br><em>función</em></h1><p class="bajada">Desliza y toma asiento.</p></div>
+      <div class="capitulo" data-desde=".22" data-hasta=".44"><h2>Se abre<br>el <em>telón</em></h2><p class="bajada">Teatro, ballet, musicales y comedia en el corazón de Lechería.</p></div>
+      <div class="capitulo" data-desde=".47" data-hasta=".68"><h2>Platea, palco<br>o <em>balcón</em></h2><p class="bajada">Ves el plano, eliges tu zona y la entrada te llega al WhatsApp.</p></div>
+      <div class="capitulo" data-desde=".71" data-hasta=".87"><h2>Silencio,<br><em>por favor</em></h2><p class="bajada">Las luces bajan. Todo lo demás desaparece.</p></div>
+      <div class="capitulo final" data-desde=".89" data-hasta="1.01"><p class="antetitulo">En cartelera</p><h2 id="estreno-titulo"></h2><p class="bajada" id="estreno-bajada"></p>
+        <div class="acciones"><button class="boton boton-luz" data-abrir-taquilla="la-casa-de-las-mareas">Comprar entradas</button><a class="boton boton-hueco" href="temporada.html">Ver la temporada</a></div></div>
     </div>
-  </section>
-
-  <section class="bloque" id="temporada">
-    <div class="bloque-cabeza">
-      <div>
-        <p class="antetitulo">Temporada</p>
-        <h2 class="titulo">En escena</h2>
-      </div>
-      <div class="filtros" id="filtro-tipo" role="group" aria-label="Filtrar por tipo"></div>
-    </div>
-    <div class="obras" id="lista-obras"></div>
-  </section>
-
-  <section class="bloque bloque-oscuro" id="calendario">
-    <div class="bloque-cabeza">
-      <div>
-        <p class="antetitulo">Calendario</p>
-        <h2 class="titulo">Próximas funciones</h2>
-      </div>
-      <p class="nota">Toca una fecha para ver qué hay ese día y comprar.</p>
-    </div>
-    <div class="calendario">
-      <div class="mes" id="mes" role="grid" aria-label="Calendario de funciones"></div>
-      <div class="dia-detalle" id="dia-detalle" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="bloque" id="sala">
-    <div class="sala-intro">
-      <div>
-        <p class="antetitulo">La sala</p>
-        <h2 class="titulo">480 butacas,<br>ninguna lejos</h2>
-        <p class="texto">Una sala a la italiana con platea, palcos laterales y balcón. Elige en el plano dónde quieres sentarte: el precio cambia según la zona.</p>
-        <ul class="zonas-lista" id="zonas-lista"></ul>
-      </div>
-      <figure class="plano-grande" id="plano-grande" aria-label="Plano del teatro por zonas"></figure>
-    </div>
-  </section>
-
-  <section class="bloque bloque-oscuro" id="abonos">
-    <div class="bloque-cabeza centrado">
-      <div>
-        <p class="antetitulo">Abonos</p>
-        <h2 class="titulo">Toda la temporada, tu butaca</h2>
-      </div>
-    </div>
-    <div class="planes" id="lista-abonos"></div>
-  </section>
-
-  <section class="bloque" id="escuela">
-    <div class="escuela">
-      <div>
-        <p class="antetitulo">Escuela Proscenio</p>
-        <h2 class="titulo">Sube al escenario</h2>
-        <p class="texto">Talleres para niños, jóvenes y adultos con profesores de las compañías residentes. Cada curso cierra con una muestra en la sala principal.</p>
-        <figure class="foto-escuela"><img src="img/espacios/escuela.webp" alt="Clase de teatro en la sala negra" loading="lazy" data-titulo="" data-estilo="--c1:#1b0b10;--c2:#5a1424;--c3:#d8b46a"></figure>
-      </div>
-      <div class="cursos" id="lista-cursos"></div>
-    </div>
-  </section>
-
-  <section class="bloque bloque-oscuro" id="alquiler">
-    <div class="bloque-cabeza">
-      <div>
-        <p class="antetitulo">Alquiler de espacios</p>
-        <h2 class="titulo">Tu recital, en un teatro de verdad</h2>
-      </div>
-      <p class="nota">Academias de danza, colegios, conciertos y empresas.</p>
-    </div>
-    <div class="espacios" id="lista-espacios"></div>
-    <form class="formulario formulario-ancho" id="form-alquiler">
-      <label>Nombre o institución<input name="nombre" required autocomplete="organization"></label>
-      <label>Espacio<select name="espacio" id="sel-espacio"></select></label>
-      <label>Fecha tentativa<input type="date" name="fecha" required></label>
-      <label>Asistentes<input type="number" name="personas" min="10" max="480" value="200" required></label>
-      <button class="boton boton-luz" type="submit">Pedir cotización por WhatsApp</button>
-    </form>
-  </section>
-
-  <section class="bloque" id="visita">
-    <div class="visita">
-      <div>
-        <p class="antetitulo">Visítanos</p>
-        <h2 class="titulo">Teatro Proscenio</h2>
-        <p class="texto" id="direccion"></p>
-        <p class="texto" id="horario"></p>
-        <a class="boton boton-hueco" id="whatsapp-general" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
-      </div>
-      <div class="preguntas">
-        <details><summary>¿Con cuánta anticipación debo llegar?</summary><p>Las puertas abren 45 minutos antes. Una vez iniciada la función, se entra en el primer intermedio.</p></details>
-        <details><summary>¿Cómo pago?</summary><p>Pago Móvil, Zelle, tarjeta, o en taquilla. Las entradas apartadas se pagan hasta 24 horas antes.</p></details>
-        <details><summary>¿Los niños pagan entrada?</summary><p>Sí, desde los 3 años. En funciones familiares los menores de 12 tienen 30 % de descuento.</p></details>
-        <details><summary>¿Hay estacionamiento?</summary><p>Sí, estacionamiento vigilado frente al teatro, incluido con la entrada.</p></details>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="pie">
-  <p><b>Esto es una demostración.</b> Las obras, compañías, fechas, precios y pagos son inventados: no se venden entradas ni se procesan pagos. Las imágenes son recreaciones generadas con inteligencia artificial.</p>
-  <p>Sitio desarrollado por <a href="https://qiuagency.com" target="_blank" rel="noopener">Qiu Agency</a>, de Qiu Capital Group C.A. RIF: J508801920.</p>
-</footer>
-
-<dialog class="taquilla" id="taquilla" aria-labelledby="taquilla-titulo">
-  <div class="taquilla-caja">
-    <header class="taquilla-cabeza">
-      <div>
-        <p class="antetitulo" id="taquilla-paso-nombre">Paso 1 de 4</p>
-        <h2 id="taquilla-titulo">Elige la función</h2>
-      </div>
-      <button class="cerrar" id="taquilla-cerrar" aria-label="Cerrar">×</button>
-    </header>
-    <ol class="pasos" id="pasos" aria-hidden="true">
-      <li>Función</li><li>Zona</li><li>Pago</li><li>Listo</li>
-    </ol>
-    <div class="taquilla-cuerpo">
-      <div class="taquilla-paso" id="taquilla-contenido"></div>
-      <aside class="resumen" id="resumen" aria-live="polite"></aside>
-    </div>
-    <footer class="taquilla-pie">
-      <button class="boton boton-hueco" id="taquilla-atras">Atrás</button>
-      <p class="total-movil" id="total-movil"></p>
-      <button class="boton boton-luz" id="taquilla-seguir">Continuar</button>
-    </footer>
+    <div class="progreso" aria-hidden="true"><span id="progreso-barra"></span></div>
+    <p class="pista" id="pista" aria-hidden="true">Desliza</p>
   </div>
-</dialog>
-
-<script type="module" src="js/app.js"></script>
+</section>
+<section class="bloque">
+  <div class="bloque-cabeza"><div><p class="antetitulo">Temporada</p><h2 class="titulo">En escena este mes</h2></div><a class="boton boton-hueco" href="temporada.html">Toda la temporada</a></div>
+  <div class="obras" id="destacadas"></div>
+</section>
+<section class="banda-promo">
+  <div class="banda-foto" id="foto-saludo"></div>
+  <div class="banda-texto"><p class="antetitulo">Abonos</p><h2 class="titulo">Toda la temporada,<br><em>tu butaca</em></h2><p class="texto">Seis funciones, la misma butaca reservada y un encuentro con el elenco.</p><a class="boton boton-luz" href="abonos.html">Ver abonos</a></div>
+</section>
+<section class="bloque bloque-oscuro">
+  <div class="bloque-cabeza"><div><p class="antetitulo">Calendario</p><h2 class="titulo">Próximas funciones</h2></div><a class="boton boton-hueco" href="calendario.html">Ver calendario</a></div>
+  <div class="calendario"><div class="mes" id="mes" role="grid" aria-label="Calendario de funciones"></div><div class="dia-detalle" id="dia-detalle" aria-live="polite"></div></div>
+</section>
+<section class="bloque">
+  <div class="dos-columnas">
+    <div><p class="antetitulo">Escuela Proscenio</p><h2 class="titulo">Sube al escenario</h2><p class="texto">Talleres de teatro, danza y voz para niños y adultos. Cada curso cierra con una muestra en la sala principal.</p><a class="boton boton-luz" href="escuela.html">Ver cursos</a></div>
+    <figure class="foto-marco" id="foto-escuela"></figure>
+  </div>
+</section>
+<section class="bloque bloque-oscuro">
+  <div class="dos-columnas invertida">
+    <figure class="foto-marco" id="foto-alquiler"></figure>
+    <div><p class="antetitulo">Alquiler</p><h2 class="titulo">Tu recital, en un<br>teatro de verdad</h2><p class="texto">Academias de danza, colegios, conciertos y empresas. Sala principal, sala negra y foyer.</p><a class="boton boton-luz" href="alquiler.html">Cotizar</a></div>
+  </div>
+</section>
+</main>
+<script type="module" src="js/paginas.js"></script>
 </body>
 </html>

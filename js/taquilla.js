@@ -1,39 +1,21 @@
-// Teatro Proscenio · temporada, calendario, plano por zonas y taquilla
-import { TEATRO, ZONAS, OBRAS, ESCUELA, ABONOS, ESPACIOS } from './datos.js';
+// Teatro Proscenio · taquilla compartida por todas las páginas (función, zona, pago y entrada con QR)
+import { TEATRO, ZONAS, OBRAS } from './datos.js';
+import { $, $$, esc, usd, wa, foto } from './comun.js';
 import qrcode from '../vendor/qrcode.mjs';
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const usd = (n) => '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
-const wa = (texto) => `https://wa.me/${TEATRO.whatsapp}?text=${encodeURIComponent(texto)}`;
-
-// Imágenes con respaldo: si la foto de Higgsfield aún no está, se dibuja un afiche con la paleta de la obra
-function afiche({ src, titulo = '', sub = '', paleta = ['#1b0b10', '#5a1424', '#d8b46a'], alt = '', perezosa = true }) {
-  return `<img src="${src}" alt="${esc(alt || titulo)}" ${perezosa ? 'loading="lazy"' : ''} data-titulo="${esc(titulo)}" data-sub="${esc(sub)}" data-estilo="--c1:${paleta[0]};--c2:${paleta[1]};--c3:${paleta[2]}">`;
-}
-document.addEventListener('error', (e) => {
-  const img = e.target;
-  if (!(img instanceof HTMLImageElement) || img.dataset.titulo === undefined) return;
-  const d = document.createElement('div');
-  d.className = 'afiche-generado'; d.setAttribute('style', img.dataset.estilo); d.setAttribute('role', 'img'); d.setAttribute('aria-label', img.alt);
-  d.innerHTML = `${img.dataset.titulo ? `<span>${esc(img.dataset.titulo)}</span>` : ''}${img.dataset.sub ? `<em>${esc(img.dataset.sub)}</em>` : ''}`;
-  img.replaceWith(d);
-}, true);
-
 // Fechas
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-const fechaDe = (off) => { const d = new Date(hoy); d.setDate(d.getDate() + off); return d; };
-const corta = (d) => `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
-const larga = (d) => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
-const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const precio = (obra, zona) => Math.round(obra.base * zona.factor * 2) / 2;
-const desde = (obra) => Math.min(...ZONAS.map((z) => precio(obra, z)));
+export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+export const fechaDe = (off) => { const d = new Date(hoy); d.setDate(d.getDate() + off); return d; };
+export const corta = (d) => `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
+export const larga = (d) => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+export const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+export const precio = (obra, zona) => Math.round(obra.base * zona.factor * 2) / 2;
+export const desde = (obra) => Math.min(...ZONAS.map((z) => precio(obra, z)));
 
 // ---------- Plano SVG por zonas ----------
-function planoSVG(activa = null, conDisponibles = null) {
+export function planoSVG(activa = null, conDisponibles = null) {
   const zona = (id, d, tx, ty) => {
     const z = ZONAS.find((x) => x.id === id);
     const lleno = conDisponibles && conDisponibles[id] === 0;
@@ -49,85 +31,6 @@ function planoSVG(activa = null, conDisponibles = null) {
   </svg>`;
 }
 
-// ---------- Temporada ----------
-const tipos = ['Todos', ...new Set(OBRAS.map((o) => o.tipo.split(' ')[0]))];
-let filtroTipo = 'Todos';
-function pintarFiltro() {
-  $('#filtro-tipo').innerHTML = `<div class="formatos">${tipos.map((t) => `<button class="ficha" aria-pressed="${t === filtroTipo}" data-tipo="${t}">${t}</button>`).join('')}</div>`;
-}
-function pintarObras() {
-  const lista = OBRAS.filter((o) => filtroTipo === 'Todos' || o.tipo.startsWith(filtroTipo));
-  $('#lista-obras').innerHTML = lista.map((o) => `<article class="obra">
-    <button class="afiche" data-abrir-taquilla="${o.id}" aria-label="Comprar entradas para ${esc(o.titulo)}">
-      <span class="clasif">${o.edad}</span>
-      ${afiche({ src: `img/temporada/${o.id}.webp`, titulo: o.titulo, sub: o.tipo, paleta: o.paleta, alt: `Afiche de ${o.titulo}` })}
-    </button>
-    <div>
-      <p class="tipo">${esc(o.tipo)} · ${o.duracion} min</p>
-      <h3>${esc(o.titulo)}</h3>
-      <p class="compania">${esc(o.compania)} · ${esc(o.direccion)}</p>
-      <p class="sinopsis">${esc(o.sinopsis)}</p>
-      <div class="fechas">${o.fechas.slice(0, 5).map((f) => { const d = fechaDe(f); return `<button class="fecha" data-funcion="${o.id}|${f}">${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}<small>${DIAS[d.getDay()].slice(0, 3)} · ${o.hora.replace(' p. m.', ' pm')}</small></button>`; }).join('')}</div>
-      <div class="pie-obra"><span class="desde">Desde <b>${usd(desde(o))}</b></span><button class="boton boton-luz" data-abrir-taquilla="${o.id}">Comprar entradas</button></div>
-    </div>
-  </article>`).join('');
-}
-$('#filtro-tipo').addEventListener('click', (e) => { const b = e.target.closest('[data-tipo]'); if (!b) return; filtroTipo = b.dataset.tipo; pintarFiltro(); pintarObras(); });
-
-// ---------- Calendario (4 semanas desde el lunes de esta semana) ----------
-const inicioCal = new Date(hoy); inicioCal.setDate(inicioCal.getDate() - ((inicioCal.getDay() + 6) % 7));
-const funcionesDe = (d) => OBRAS.filter((o) => o.fechas.some((f) => +fechaDe(f) === +d)).map((o) => ({ o, off: Math.round((d - hoy) / 864e5) }));
-let diaSel = null;
-function pintarCalendario() {
-  const dias = Array.from({ length: 28 }, (_, i) => { const d = new Date(inicioCal); d.setDate(d.getDate() + i); return d; });
-  if (!diaSel) diaSel = dias.find((d) => d >= hoy && funcionesDe(d).length) || hoy;
-  const nombreMes = [...new Set(dias.map((d) => mayus(MESES[d.getMonth()])))].join(' · ');
-  $('#mes').innerHTML = `<p class="nombre-mes">${nombreMes} ${dias[27].getFullYear()}</p>` +
-    ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map((d) => `<span class="cab">${d}</span>`).join('') +
-    dias.map((d) => {
-      const fs = d >= hoy ? funcionesDe(d) : [];
-      return `<button class="dia ${fs.length ? 'con' : ''} ${+d === +hoy ? 'hoy' : ''}" ${fs.length ? '' : 'disabled'} aria-selected="${+d === +diaSel}" data-dia="${+d}" aria-label="${larga(d)}${fs.length ? `, ${fs.length} función${fs.length > 1 ? 'es' : ''}` : ''}">${d.getDate()}<span class="puntos">${fs.map(() => '<i></i>').join('')}</span></button>`;
-    }).join('');
-  const fs = funcionesDe(diaSel);
-  $('#dia-detalle').innerHTML = `<h3>${mayus(larga(diaSel))}</h3>` + (fs.length ? fs.map(({ o, off }) => `<div class="funcion">
-    <div class="mini-afiche">${afiche({ src: `img/temporada/${o.id}.webp`, paleta: o.paleta, alt: '' })}</div>
-    <div class="txt"><b>${esc(o.titulo)}</b><small>${o.hora} · ${esc(o.tipo)} · desde ${usd(desde(o))}</small></div>
-    <button class="boton boton-luz" data-funcion="${o.id}|${off}">Comprar</button></div>`).join('') : '<p class="nota">No hay funciones este día.</p>');
-}
-$('#mes').addEventListener('click', (e) => { const b = e.target.closest('[data-dia]'); if (!b || b.disabled) return; diaSel = new Date(+b.dataset.dia); pintarCalendario(); });
-
-// ---------- La sala ----------
-const destacada = OBRAS.find((o) => o.destacada);
-function pintarSala(activa = null) {
-  $('#plano-grande').innerHTML = planoSVG(activa);
-  $('#zonas-lista').innerHTML = ZONAS.map((z) => `<li><button data-zona="${z.id}" aria-pressed="${activa === z.id}"><span><b>${z.nombre}</b><small>${esc(z.detalle)}</small></span><span class="precio">desde ${usd(Math.min(...OBRAS.map((o) => precio(o, z))))}</span></button></li>`).join('');
-}
-$('#sala').addEventListener('click', (e) => { const z = e.target.closest('[data-zona]'); if (z) pintarSala(z.dataset.zona); });
-$('#sala').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.zona) { e.preventDefault(); pintarSala(e.target.dataset.zona); } });
-
-// ---------- Abonos, escuela, alquiler ----------
-$('#lista-abonos').innerHTML = ABONOS.map((a) => `<article class="plan ${a.destacado ? 'destacado' : ''}">
-  <h3>${esc(a.nombre)}</h3><p class="precio">${esc(a.precio)}</p><ul>${a.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-  <a class="boton ${a.destacado ? 'boton-luz' : 'boton-hueco'}" href="${wa(`Hola, quiero el ${a.nombre} del Teatro Proscenio.`)}" target="_blank" rel="noopener">Lo quiero</a></article>`).join('');
-$('#lista-cursos').innerHTML = ESCUELA.map((c) => `<article class="curso"><div><h3>${esc(c.titulo)}</h3><p>${esc(c.detalle)}</p></div>
-  <span class="precio">${esc(c.precio)}</span><a class="boton boton-hueco" href="${wa(`Hola, quiero inscribirme en ${c.titulo} de la Escuela Proscenio.`)}" target="_blank" rel="noopener">Inscribirme</a></article>`).join('');
-$('#lista-espacios').innerHTML = ESPACIOS.map((s) => `<article class="espacio">${afiche({ src: `img/espacios/${s.id}.webp`, alt: s.nombre })}
-  <div class="info"><h3>${esc(s.nombre)}</h3><p>${esc(s.detalle)}</p></div></article>`).join('');
-$('#sel-espacio').innerHTML = ESPACIOS.map((s) => `<option>${esc(s.nombre)}</option>`).join('');
-$('#form-alquiler').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  open(wa(`Hola, quiero cotizar el alquiler del Teatro Proscenio.\nNombre: ${f.get('nombre')}\nEspacio: ${f.get('espacio')}\nFecha: ${f.get('fecha')}\nAsistentes: ${f.get('personas')}`), '_blank', 'noopener');
-});
-$('#direccion').textContent = `${TEATRO.direccion} · ${TEATRO.ciudad}`;
-$('#horario').textContent = TEATRO.taquilla;
-$('#whatsapp-general').href = wa('Hola, tengo una pregunta sobre el Teatro Proscenio.');
-$('#estreno-titulo').textContent = destacada.titulo;
-$('#estreno-bajada').textContent = `${destacada.tipo} · ${destacada.compania} · próxima función ${larga(fechaDe(destacada.fechas.find((f) => f >= 0)))}, ${destacada.hora}`;
-
-const barraSup = $('#barra');
-const revisarBarra = () => barraSup.classList.toggle('solida', scrollY > innerHeight * .5);
-addEventListener('scroll', revisarBarra, { passive: true }); revisarBarra();
 
 // ---------- Taquilla ----------
 const dlg = $('#taquilla');
@@ -137,7 +40,7 @@ let T;
 const nuevo = () => ({ paso: 0, obra: null, off: null, zona: null, cant: { adulto: 2, nino: 0, mayor: 0 }, datos: {}, metodo: 'pagomovil', codigo: null });
 const total = () => Object.values(T.cant).reduce((a, b) => a + b, 0);
 
-function abrir(arg) {
+export function abrir(arg) {
   T = nuevo();
   if (arg) {
     const [id, off] = arg.split('|');
@@ -183,7 +86,7 @@ function cuentas() {
 }
 function pintarResumen() {
   const o = T.obra, { lineas, total: tot } = cuentas();
-  $('#resumen').innerHTML = o ? `<div class="mini"><div class="afiche">${afiche({ src: `img/temporada/${o.id}.webp`, paleta: o.paleta, perezosa: false })}</div>
+  $('#resumen').innerHTML = o ? `<div class="mini"><div class="afiche">${foto({ archivo: o.foto, ancho: 360, paleta: o.paleta, perezosa: false })}</div>
     <div><h3>${esc(o.titulo)}</h3><p style="margin:0;color:var(--tenue)">${esc(o.tipo)} · ${o.duracion} min</p></div></div>
     ${T.off !== null ? `<div class="linea"><span>${mayus(larga(fechaDe(T.off)))}</span><b>${o.hora}</b></div>` : ''}
     ${T.zona && total() ? `<div class="linea"><span>Ubicación</span><b style="text-align:right">${asignar()}</b></div>` : ''}
@@ -217,7 +120,7 @@ $('#taquilla-atras').addEventListener('click', () => { T.paso = Math.max(0, T.pa
 function pasoFuncion(c) {
   c.innerHTML = `<p class="subtitulo">Obra</p>
     <div class="elige-obra">${OBRAS.map((o) => `<button data-obra="${o.id}" aria-pressed="${T.obra?.id === o.id}">
-      <div class="mini-afiche">${afiche({ src: `img/temporada/${o.id}.webp`, paleta: o.paleta })}</div>
+      <div class="mini-afiche">${foto({ archivo: o.foto, ancho: 360, paleta: o.paleta })}</div>
       <span><b>${esc(o.titulo)}</b><br><small style="color:var(--tenue)">${esc(o.tipo)} · ${o.hora} · desde ${usd(desde(o))}</small></span></button>`).join('')}</div>
     ${T.obra ? `<p class="subtitulo">Fecha</p><div class="fechas-taquilla">${T.obra.fechas.map((f) => `<button class="ficha" aria-pressed="${T.off === f}" data-off="${f}">${corta(fechaDe(f))}<small>${T.obra.hora}</small></button>`).join('')}</div>` : ''}`;
   c.onclick = (e) => {
@@ -305,8 +208,3 @@ function pasoListo(c) {
   };
 }
 
-// Arranque
-pintarFiltro(); pintarObras(); pintarCalendario(); pintarSala();
-(document.fonts?.ready || Promise.resolve()).then(() => import('./escena.js')).then(({ iniciarRecorrido }) => {
-  iniciarRecorrido({ seccion: $('#recorrido'), lienzo: $('#escena'), imagenEscenario: 'img/escenario.webp' });
-}).catch((e) => { console.warn('Recorrido 3D no disponible', e); document.body.classList.add('sin-3d'); });
