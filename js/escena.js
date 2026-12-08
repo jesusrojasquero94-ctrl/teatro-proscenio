@@ -82,7 +82,6 @@ export function iniciarRecorrido({ seccion, lienzo, imagenEscenario }) {
   candilejas.position.set(0, 1.45, BOCA + 1.5); escena.add(candilejas);
   const mFondo = new THREE.MeshBasicMaterial({ map: texturaEscenario(), color: new THREE.Color(.1, .1, .1), toneMapped: false });
   const fondo = new THREE.Mesh(new THREE.PlaneGeometry(18, 11), mFondo); fondo.position.set(0, 6.9, FONDO); escena.add(fondo);
-  if (imagenEscenario) new THREE.TextureLoader().load(imagenEscenario, (t) => { t.colorSpace = THREE.SRGBColorSpace; mFondo.map = t; mFondo.needsUpdate = true; }, undefined, () => {});
   // Silueta de una actriz en el centro
   const actriz = new THREE.Group();
   const mSombra = new THREE.MeshStandardMaterial({ color: '#5a0d18', roughness: .85 });
@@ -169,6 +168,8 @@ export function iniciarRecorrido({ seccion, lienzo, imagenEscenario }) {
     canones.push({ s, cono });
   }
   const luzEscena = new THREE.PointLight('#ffd9a0', 0, 22, 1.3); luzEscena.position.set(0, 7, BOCA - 4); escena.add(luzEscena);
+
+  if (imagenEscenario) { const cargador = new THREE.TextureLoader(); cargador.setCrossOrigin('anonymous'); cargador.load(imagenEscenario, (t) => { t.colorSpace = THREE.SRGBColorSpace; mFondo.map = t; mFondo.needsUpdate = true; actriz.visible = false; }, undefined, () => {}); }
 
   // Trayecto de la cámara
   const tray = new THREE.CatmullRomCurve3([
