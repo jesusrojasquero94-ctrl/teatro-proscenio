@@ -100,6 +100,7 @@ function pintarPaso() {
   $$('#pasos li').forEach((li, i) => { li.className = i < T.paso ? 'hecho' : i === T.paso ? 'actual' : ''; });
   const c = $('#taquilla-contenido'); c.onclick = null;
   [pasoFuncion, pasoZona, pasoPago, pasoListo][T.paso](c);
+  c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia');
   $('#taquilla-atras').style.visibility = T.paso === 0 || T.paso === 3 ? 'hidden' : 'visible';
   $('#taquilla-seguir').style.display = T.paso === 3 ? 'none' : '';
   c.scrollTop = 0; actualizar();

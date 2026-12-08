@@ -66,6 +66,8 @@ const PAGINAS = {
     $('#estreno-titulo').textContent = destacada.titulo;
     $('#estreno-bajada').textContent = `${destacada.tipo} · ${destacada.compania} · próxima función ${larga(fechaDe(proximas(destacada)[0]))}, ${destacada.hora}`;
     $('#destacadas').innerHTML = OBRAS.slice(0, 4).map((o) => tarjetaObra(o, false)).join('');
+    const frases = OBRAS.map((o) => o.titulo);
+    $('#cinta').innerHTML = `<div class="cinta-pista">${[...frases, ...frases, ...frases].map((f) => `<span>${esc(f)}</span>`).join('')}</div>`;
     calendario($('#mes'), $('#dia-detalle'));
     $('#foto-saludo').innerHTML = foto({ archivo: FOTOS.saludo, ancho: 1400, alt: 'Elenco saludando al final de la función' });
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
@@ -144,3 +146,4 @@ const PAGINAS = {
 };
 
 PAGINAS[pagina]?.();
+import('./movimiento.js');

@@ -581,3 +581,109 @@ p.centrado { text-align: center; }
 
 .solo-movil { display: none !important; }
 @media (max-width: 1080px) { .menu-abierto .menu .solo-movil { display: flex !important; margin-top: 16px; } }
+
+/* ================= Movimiento ================= */
+:root { --entra: cubic-bezier(.16, 1, .3, 1); --sale: cubic-bezier(.7, 0, .84, 0); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Transiciones entre páginas (Chrome, Edge, Safari 18+) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-sale .42s var(--sale) both; }
+::view-transition-new(root) { animation: vt-entra .7s var(--entra) both; }
+::view-transition-group(foto-principal) { animation-duration: .75s; animation-timing-function: var(--entra); }
+::view-transition-old(foto-principal), ::view-transition-new(foto-principal) { height: 100%; object-fit: cover; overflow: hidden; }
+.barra { view-transition-name: barra; }
+@keyframes vt-sale { to { opacity: 0; transform: scale(.985); filter: blur(4px); } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(18px); } }
+
+/* Intro de marca */
+.con-intro body { overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--noche); transition: opacity .9s var(--entra), visibility 0s .9s; }
+.intro.sale { opacity: 0; visibility: hidden; }
+.intro-marca { position: relative; z-index: 2; display: flex; gap: .25em; align-items: baseline; font: 700 clamp(40px, 8vw, 108px)/1 var(--display); color: var(--texto); }
+.intro-marca i { font-style: italic !important; font-weight: 500; }
+.intro-marca span, .intro-marca i { font-style: normal; display: inline-block; opacity: 0; transform: translateY(40%); transition: opacity .8s var(--entra), transform 1s var(--entra); }
+.intro-marca i { color: var(--luz); transition-delay: .12s; }
+.intro.corre .intro-marca span, .intro.corre .intro-marca i { opacity: 1; transform: none; }
+.intro-marca b { position: absolute; left: 0; right: 0; bottom: -.22em; height: 2px; background: var(--luz); transform: scaleX(0); transform-origin: left; transition: transform 1.1s .25s var(--entra); box-shadow: 0 0 18px var(--luz); }
+.intro.corre .intro-marca b { transform: scaleX(1); }
+.intro.sale .intro-marca { transform: scale(1.06); filter: blur(6px); transition: transform .9s var(--entra), filter .9s; }
+.intro-haz { position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; transform: translate(-50%, -50%) scale(.2); background: radial-gradient(circle, rgba(240, 212, 154, .3), rgba(216, 180, 106, .08) 30%, transparent 60%); opacity: 0; transition: transform 1.6s var(--entra), opacity 1s; }
+.intro.corre .intro-haz { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Titulares que entran palabra por palabra */
+.js .mascara { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.js .palabra { display: inline-block; transform: translateY(105%); transition: transform 1s var(--entra); transition-delay: calc(var(--i) * 45ms + 80ms); }
+.js .visto .palabra { transform: none; }
+
+/* Fotos grandes: cámara lenta y deriva con el scroll */
+.cabecera-foto, .banda-foto { transform: scale(1.12); will-change: transform; }
+.cabecera-foto img, .banda-foto img { animation: kenburns 24s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
+
+/* Grillas: entrada escalonada una sola vez */
+.js [data-grilla] > * { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--entra), transform .9s var(--entra); transition-delay: calc(var(--n, 0) * 60ms); }
+.js [data-grilla].entra > * { opacity: 1; transform: none; }
+
+/* Luz que sigue al cursor */
+.afiche, .sala, .combo, .promo, .plan, .obra, .espacio, .proxima { position: relative; }
+.afiche::after, .sala::after, .proxima::after, .espacio::after, .combo::after, .promo::after, .plan::after, .obra::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 212, 154, .14), transparent 45%);
+}
+.afiche:hover::after, .sala:hover::after, .proxima:hover::after, .espacio:hover::after, .combo:hover::after, .promo:hover::after, .plan:hover::after, .obra:hover::after { opacity: 1; }
+.afiche, .sala, .combo, .promo, .plan, .proxima, .espacio { transition: transform .45s var(--entra), box-shadow .45s var(--entra), border-color .3s; }
+.afiche:hover, .sala:hover, .proxima:hover, .espacio:hover { transform: translateY(-4px); box-shadow: 0 24px 60px -24px rgba(0,0,0,.9); }
+.combo:hover, .promo:hover, .plan:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); }
+.afiche:hover img { transform: scale(1.05); }
+.boton { transition: transform .2s var(--entra), background-color .2s, border-color .2s, box-shadow .3s, color .2s; }
+.boton-luz:hover { box-shadow: 0 10px 34px -8px rgba(216, 180, 106, .7); transform: translateY(-1px); }
+
+/* Barra: se esconde al bajar y vuelve al subir */
+.barra { transition: transform .5s var(--entra), background-color .3s, border-color .3s; }
+.barra.escondida { transform: translateY(-100%); }
+
+/* Taquilla: apertura suave */
+.taquilla[open] .taquilla-caja { animation: taquilla-entra .55s var(--entra); }
+.taquilla[open]::backdrop { animation: velo-entra .4s ease both; }
+@keyframes taquilla-entra { from { opacity: 0; transform: translateY(24px) scale(.985); } }
+@keyframes velo-entra { from { opacity: 0; } }
+.taquilla-paso.cambia > * { animation: paso-entra .45s var(--entra) both; }
+@keyframes paso-entra { from { opacity: 0; transform: translateX(14px); } }
+
+/* Menú móvil: enlaces escalonados */
+@media (max-width: 1080px) {
+  .menu-abierto .menu a, .menu-abierto .menu .solo-movil { animation: menu-entra .5s var(--entra) both; }
+  .menu-abierto .menu > :nth-child(2) { animation-delay: .04s; } .menu-abierto .menu > :nth-child(3) { animation-delay: .08s; }
+  .menu-abierto .menu > :nth-child(4) { animation-delay: .12s; } .menu-abierto .menu > :nth-child(5) { animation-delay: .16s; }
+  .menu-abierto .menu > :nth-child(6) { animation-delay: .2s; } .menu-abierto .menu > :nth-child(7) { animation-delay: .24s; } .menu-abierto .menu > :nth-child(8) { animation-delay: .28s; }
+  @keyframes menu-entra { from { opacity: 0; transform: translateY(-8px); } }
+}
+
+/* Cinta de promociones */
+.cinta { overflow: hidden; border-block: 1px solid var(--linea); background: var(--noche-2); padding: 16px 0; }
+.cinta-pista { display: flex; gap: 48px; width: max-content; animation: cinta 38s linear infinite; }
+.cinta-pista span { font: italic 500 24px/1 var(--display); color: var(--tenue); white-space: nowrap; display: inline-flex; gap: 48px; align-items: center; }
+.cinta-pista span::after { content: '✦'; color: var(--luz); font-size: 14px; }
+.cinta:hover .cinta-pista { animation-play-state: paused; }
+@keyframes cinta { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .js .palabra, .js [data-grilla] > * { transform: none !important; opacity: 1 !important; transition: none !important; }
+  .cabecera-foto, .banda-foto { transform: none; }
+  .cinta-pista { animation: none; }
+}
+
+/* Intro del teatro: el telón se abre */
+.intro-teatro { background: #0c0507; }
+.intro-telon { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 3; background: repeating-linear-gradient(90deg, #5e0a17 0 22px, #8a1022 22px 40px, #6d0c1b 40px 56px); box-shadow: inset 0 -40px 80px rgba(0,0,0,.5); transition: transform 1.25s var(--entra); }
+.intro-telon.izq { left: 0; transform-origin: left; }
+.intro-telon.der { right: 0; transform-origin: right; }
+.intro-teatro.corre .intro-telon.izq { transform: translateX(-62%) scaleX(.55); transition-delay: .55s; }
+.intro-teatro.corre .intro-telon.der { transform: translateX(62%) scaleX(.55); transition-delay: .55s; }
+.intro-teatro .intro-marca span, .intro-teatro .intro-marca i { transition-delay: .9s; }
+.intro-teatro .intro-marca i { transition-delay: 1s; }
+.intro-teatro .intro-marca b { transition-delay: 1.05s; }
