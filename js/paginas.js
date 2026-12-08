@@ -71,7 +71,7 @@ const PAGINAS = {
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
     $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.escenario, ancho: 1000, alt: 'Escenario vacío con el telón abierto' });
     import('./escena.js').then(({ iniciarRecorrido }) => (document.fonts?.ready || Promise.resolve()).then(() =>
-      iniciarRecorrido({ seccion: $('#recorrido'), lienzo: $('#escena'), imagenEscenario: null })))
+      iniciarRecorrido({ seccion: $('#recorrido'), lienzo: $('#escena'), imagenEscenario: img(destacada.foto, 1600) })))
       .catch((e) => { console.warn('Recorrido 3D no disponible', e); document.body.classList.add('sin-3d'); });
   },
 
