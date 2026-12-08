@@ -12,16 +12,11 @@ Es una demostración. Las obras, compañías, fechas, precios y pagos son invent
 - `js/escena.js`: escena three.js del recorrido. Sin WebGL o con menos movimiento, portada fija.
 - Las reservas de prueba van al WhatsApp de QIU (`TEATRO.whatsapp`).
 
-## Imágenes (Higgsfield)
-Si falta una imagen, el sitio dibuja un afiche con la paleta de la obra. Para colocarlas, en WebP:
+## Páginas
+`index.html` (recorrido 3D), `temporada.html`, `obra.html?id=…`, `calendario.html`, `sala.html`, `abonos.html`, `escuela.html`, `alquiler.html`, `visita.html`. La barra, el pie y la taquilla salen de `js/comun.js` y `js/taquilla.js`; el contenido de cada página, de `js/paginas.js`.
 
-| Archivo | Qué es | Formato |
-|---|---|---|
-| `img/escenario.webp` | Decorado que se ve al abrirse el telón | 16:10, 1600 px |
-| `img/hero.webp` | Portada fija para teléfonos sin 3D | 16:9 |
-| `img/temporada/<id>.webp` | Afiche de cada obra (`la-casa-de-las-mareas`, `el-lago-de-los-cisnes`, `parranda-de-navidad`, `monologos-de-medianoche`) | 3:4, 800 px |
-| `img/espacios/<id>.webp` | `sala-principal`, `sala-negra`, `foyer`, `escuela` | 4:3 |
-| `img/og.jpg` | Vista previa al compartir | 1200 × 630 |
+## Imágenes (Higgsfield)
+Todas las fotos se generaron con Higgsfield (Nano Banana Pro) en la cuenta de QIU. En `js/datos.js` cada película, obra o sala tiene el nombre de su archivo (`hf_…`); el sitio las pide redimensionadas en WebP al servicio de imágenes de Higgsfield. Si una foto no carga, se dibuja un afiche de respaldo con la paleta de la película u obra. No borres esas imágenes de la biblioteca de Higgsfield: el sitio las usa.
 
 ## Publicación
 GitHub Pages desde `main`. Dominio en `CNAME`; en GoDaddy, CNAME `teatro` → `jesusrojasquero94-ctrl.github.io`.
