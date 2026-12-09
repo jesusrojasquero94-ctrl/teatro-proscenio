@@ -22,3 +22,6 @@ Todas las fotos se generaron con Higgsfield (Nano Banana Pro) en la cuenta de QI
 GitHub Pages desde `main`. Dominio en `CNAME`; en GoDaddy, CNAME `teatro` → `jesusrojasquero94-ctrl.github.io`.
 
 Sitio desarrollado por Qiu Agency, de Qiu Capital Group C.A. RIF: J508801920.
+
+## Compartir y SEO
+`img/og.jpg` (1200 × 630) es la miniatura que aparece al compartir el enlace en WhatsApp, Instagram, Facebook o X. Cada página lleva sus etiquetas Open Graph y Twitter, URL canónica, favicon en SVG, PNG e ICO, ícono para iPhone (`apple-touch-icon.png`), `site.webmanifest`, `sitemap.xml`, `robots.txt` y datos estructurados de schema.org en el inicio. `404.html` es la página de error.
