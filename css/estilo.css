@@ -762,3 +762,26 @@ html.lenis, html.lenis body { height: auto; }
 .vista-caja { position: static; margin-top: 4px; display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 16px; align-items: center; }
 @media (max-width: 700px) { .vista-caja { grid-template-columns: 1fr; } }
 .palco .butaca { width: 26px; height: 24px; }
+/* La sala, en vivo (inicio) */
+.sala-vivo .antetitulo { display: flex; align-items: center; gap: 8px; }
+.sv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: start; margin-top: 10px; }
+@media (max-width: 900px) { .sv { grid-template-columns: 1fr; } }
+.sv-planta { background: radial-gradient(120% 90% at 50% 0%, #15131c, #08090d 70%); border: 1px solid var(--linea); border-radius: 20px; padding: clamp(10px, 2vw, 22px); }
+.sv-planta svg { width: 100%; height: auto; display: block; }
+.sv-zona h3 { font: clamp(30px, 3.2vw, 44px)/1 var(--display); text-transform: uppercase; margin: 22px 0 8px; }
+.sv-zona h3 small { font: 600 13px var(--cuerpo); color: var(--tenue); text-transform: none; margin-left: 8px; letter-spacing: 0; }
+.sv-zona .vista { aspect-ratio: 16 / 9; }
+.sv-medidor { height: 6px; border-radius: 6px; background: #2b3042; overflow: hidden; margin: 16px 0 8px; }
+.sv-medidor span { display: block; height: 100%; background: linear-gradient(90deg, var(--luz), #ff7a3d); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.sv-libres { margin: 0 0 18px; color: var(--tenue); font-size: 14px; }
+.sv-libres b { color: var(--texto); font-size: 18px; }
+.sv-feed { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.sv-feed li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: var(--noche-2); border: 1px solid var(--linea); font-size: 13.5px; color: var(--tenue); animation: evento .5s cubic-bezier(.2, .8, .2, 1); }
+.sv-feed li b { color: var(--texto); }
+.sv-feed time { margin-left: auto; font-size: 12px; }
+.sv-zona h3 { font-family: var(--display); text-transform: none; font-weight: 700; }
+.sv-cupos { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sv-cupos li { padding: 10px; border-radius: 10px; border: 1px solid var(--linea); text-align: center; cursor: pointer; font-size: 12px; color: var(--tenue); transition: border-color .2s, background .2s; }
+.sv-cupos li b { display: block; color: var(--texto); font-size: 13px; }
+.sv-cupos li.activa { border-color: var(--luz); background: rgba(216, 180, 106, .08); }
+.sv-planta .plano-svg { max-width: 460px; margin: 0 auto; }

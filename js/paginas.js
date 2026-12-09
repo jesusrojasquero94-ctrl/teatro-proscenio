@@ -73,6 +73,7 @@ const PAGINAS = {
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
     $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.foyer, ancho: 1000, alt: 'Foyer con la instalación cinética' });
     import('./recorrido.js').then(({ iniciarRecorrido }) => iniciarRecorrido($('#recorrido')));
+    import('./salavivo.js').then(({ iniciarSalaVivo }) => iniciarSalaVivo($('#sala-vivo')));
   },
 
   temporada() {
