@@ -69,9 +69,9 @@ const PAGINAS = {
     const frases = OBRAS.map((o) => o.titulo);
     $('#cinta').innerHTML = `<div class="cinta-pista">${[...frases, ...frases, ...frases].map((f) => `<span>${esc(f)}</span>`).join('')}</div>`;
     calendario($('#mes'), $('#dia-detalle'));
-    $('#foto-saludo').innerHTML = foto({ archivo: FOTOS.saludo, ancho: 1400, alt: 'Elenco saludando al final de la función' });
+    $('#foto-saludo').innerHTML = foto({ archivo: FOTOS.orquesta, ancho: 1400, alt: 'Orquesta juvenil en la sala principal' });
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
-    $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.escenario, ancho: 1000, alt: 'Escenario vacío con el telón abierto' });
+    $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.foyer, ancho: 1000, alt: 'Foyer con la instalación cinética' });
     import('./recorrido.js').then(({ iniciarRecorrido }) => iniciarRecorrido($('#recorrido')));
   },
 
@@ -104,20 +104,20 @@ const PAGINAS = {
   calendario() { calendario($('#mes'), $('#dia-detalle')); },
 
   sala() {
-    $('#sala-foto').innerHTML = foto({ archivo: FOTOS.sala, ancho: 1800, alt: 'Sala principal vista desde el escenario', perezosa: false });
-    $('#foto-publico').innerHTML = foto({ archivo: FOTOS.publico, ancho: 1000, alt: 'Público tomando sus asientos' });
+    $('#sala-foto').innerHTML = foto({ archivo: FOTOS.sala, ancho: 1800, alt: 'Sala principal con el techo cinético', perezosa: false });
+    $('#foto-publico').innerHTML = foto({ archivo: FOTOS.publico, ancho: 1000, alt: 'Público aplaudiendo de pie' });
     zonas($('#plano-grande'), $('#zonas-lista'));
   },
 
   abonos() {
-    $('#abonos-foto').innerHTML = foto({ archivo: FOTOS.saludo, ancho: 1800, alt: 'Elenco saludando', perezosa: false });
+    $('#abonos-foto').innerHTML = foto({ archivo: FOTOS.orquesta, ancho: 1800, alt: 'Concierto en la sala principal', perezosa: false });
     $('#lista-abonos').innerHTML = ABONOS.map((a) => `<article class="plan ${a.destacado ? 'destacado' : ''}">
       <h3>${esc(a.nombre)}</h3><p class="precio">${esc(a.precio)}</p><ul>${a.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
       <a class="boton ${a.destacado ? 'boton-luz' : 'boton-hueco'}" href="${wa(`Hola, quiero el ${a.nombre} del Teatro Proscenio.`)}" target="_blank" rel="noopener">Lo quiero</a></article>`).join('');
   },
 
   escuela() {
-    $('#escuela-foto').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1800, alt: 'Actriz en el camerino', perezosa: false });
+    $('#escuela-foto').innerHTML = foto({ archivo: FOTOS.bailarina, ancho: 1800, alt: 'Bailarina en el escenario', perezosa: false });
     $('#foto-bastidores').innerHTML = foto({ archivo: FOTOS.bastidores, ancho: 1000, alt: 'Bastidores del teatro' });
     $('#lista-cursos').innerHTML = ESCUELA.map((c) => `<article class="curso"><div><h3>${esc(c.titulo)}</h3><p>${esc(c.detalle)}</p></div>
       <span class="precio">${esc(c.precio)}</span><a class="boton boton-hueco" href="${wa(`Hola, quiero inscribirme en ${c.titulo} de la Escuela Proscenio.`)}" target="_blank" rel="noopener">Inscribirme</a></article>`).join('');
@@ -136,7 +136,7 @@ const PAGINAS = {
   },
 
   visita() {
-    $('#visita-foto').innerHTML = foto({ archivo: FOTOS.fachada || FOTOS.publico, ancho: 1800, alt: 'Teatro Proscenio', perezosa: false });
+    $('#visita-foto').innerHTML = foto({ archivo: FOTOS.fachada, ancho: 1800, alt: 'Fachada del Teatro Proscenio al anochecer', perezosa: false });
     $('#direccion').textContent = `${TEATRO.direccion} · ${TEATRO.ciudad}`;
     $('#horario').textContent = TEATRO.taquilla;
     $('#whatsapp-general').href = wa('Hola, tengo una pregunta sobre el Teatro Proscenio.');
