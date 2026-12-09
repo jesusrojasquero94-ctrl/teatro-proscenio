@@ -14,8 +14,8 @@ export const img = (archivo, ancho = 900) => {
 export const FOTOS = {
   sala: 'hf_20261207_214150_f6c2063c-2416-4be4-9fe2-5aa050f7f9ad',
   escenario: 'f:escenario',
-  saludo: 'hf_20261207_214008_e9f419c6-a894-49fb-8b96-84ebf2827fe6',
-  publico: 'hf_20261207_213959_bb2aa25c-38b2-4ef6-8d93-66ddf1932054',
+  saludo: 'f:saludo',
+  publico: 'f:publico',
   bastidores: 'hf_20261207_213955_8b41bdd8-e52e-4e7c-b82e-9262470c16ef',
   camerino: 'hf_20261207_213950_4ada272d-7a84-46a4-b722-e4e8ff1167fe',
   foyer: 'hf_20261208_142143_e0ed2eff-fd58-4076-ad4c-d8e267fba15f',
