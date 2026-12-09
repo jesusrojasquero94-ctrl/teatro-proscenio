@@ -2,8 +2,11 @@
 // Cada toma es una foto a pantalla completa: entra con un fundido y la cámara avanza despacio
 // mientras dura su tramo. Las franjas negras se abren al empezar, como en una sala.
 
-export function iniciarRecorrido(seccion) {
+import { cineFx } from './cine-fx.js';
+
+export function iniciarRecorrido(seccion, opciones = {}) {
   if (!seccion) return;
+  const fx = cineFx(seccion, opciones);
   const tomas = [...seccion.querySelectorAll('.toma')].map((el) => ({
     el, img: el.querySelector('img'), desde: +el.dataset.desde, hasta: +el.dataset.hasta,
   }));
@@ -38,6 +41,8 @@ export function iniciarRecorrido(seccion) {
         t.img.style.transform = `translate3d(0, ${subir.toFixed(2)}%, 0) scale(${escala.toFixed(4)})`;
       }
     }
+    let actual = 0; tomas.forEach((t, i) => { if (p >= t.desde) actual = i; });
+    fx?.toma(actual, p);
     for (const c of capitulos) c.classList.toggle('activo', p >= +c.dataset.desde && p < +c.dataset.hasta);
     if (barra) barra.style.height = (p * 100).toFixed(1) + '%';
     if (pista) pista.style.opacity = p > 0.03 ? 0 : 1;

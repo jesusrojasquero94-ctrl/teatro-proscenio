@@ -72,7 +72,7 @@ const PAGINAS = {
     $('#foto-saludo').innerHTML = foto({ archivo: FOTOS.orquesta, ancho: 1400, alt: 'Orquesta juvenil en la sala principal' });
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
     $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.foyer, ancho: 1000, alt: 'Foyer con la instalación cinética' });
-    import('./recorrido.js').then(({ iniciarRecorrido }) => iniciarRecorrido($('#recorrido')));
+    import('./recorrido.js').then(({ iniciarRecorrido }) => iniciarRecorrido($('#recorrido'), { tono: 'teatro' }));
     import('./salavivo.js').then(({ iniciarSalaVivo }) => iniciarSalaVivo($('#sala-vivo')));
   },
 
