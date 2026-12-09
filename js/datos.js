@@ -21,7 +21,7 @@ export const FOTOS = {
   bastidores: 'hf_20261207_213955_8b41bdd8-e52e-4e7c-b82e-9262470c16ef',
   camerino: 'hf_20261207_213950_4ada272d-7a84-46a4-b722-e4e8ff1167fe',
   foyer: 'f:foyer',
-  fachada: 'f:fachada',
+  fachada: 'f:edificio',
 };
 
 export const TEATRO = {
