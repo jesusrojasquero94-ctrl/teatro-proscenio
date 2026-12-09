@@ -1,5 +1,6 @@
 // Teatro Proscenio · taquilla compartida por todas las páginas (función, zona, pago y entrada con QR)
-import { TEATRO, ZONAS, OBRAS } from './datos.js';
+import { TEATRO, ZONAS, OBRAS, PLANOS, FOTOS, img } from './datos.js';
+import * as vivo from './vivo.js';
 import { $, $$, esc, usd, wa, foto } from './comun.js';
 import qrcode from '../vendor/qrcode.mjs';
 
@@ -37,7 +38,7 @@ const dlg = $('#taquilla');
 const TIPOS = [{ id: 'adulto', nombre: 'Adulto', factor: 1 }, { id: 'nino', nombre: 'Niño o estudiante', factor: .7 }, { id: 'mayor', nombre: '3.ª edad', factor: .7 }];
 const NOMBRES = ['Elige la función', 'Zona y entradas', 'Datos y pago', '¡Nos vemos en el teatro!'];
 let T;
-const nuevo = () => ({ paso: 0, obra: null, off: null, zona: null, cant: { adulto: 2, nino: 0, mayor: 0 }, datos: {}, metodo: 'pagomovil', codigo: null });
+const nuevo = () => ({ paso: 0, obra: null, off: null, zona: null, cant: { adulto: 2, nino: 0, mayor: 0 }, puestos: new Set(), datos: {}, metodo: 'pagomovil', codigo: null });
 const total = () => Object.values(T.cant).reduce((a, b) => a + b, 0);
 
 export function abrir(arg) {
@@ -49,7 +50,7 @@ export function abrir(arg) {
   }
   pintarPaso(); dlg.showModal(); document.documentElement.style.overflow = 'hidden';
 }
-dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; vivo.pausar(); if (T?.sala && T.paso < 3) vivo.apartar(T.sala, []); clearInterval(T?.relojApartado); });
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 $('#taquilla-cerrar').addEventListener('click', () => dlg.close());
 document.addEventListener('click', (e) => {
@@ -58,22 +59,35 @@ document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-funcion]'); if (f) abrir(f.dataset.funcion);
 });
 
-// Disponibilidad de muestra por función, siempre igual para la misma función
-function disponibles() {
-  let s = [...`${T.obra.id}${T.off}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11);
-  const azar = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  return Object.fromEntries(ZONAS.map((z) => [z.id, z.id === 'palcos' && azar() < .25 ? 0 : Math.floor(z.total * (.08 + azar() * .4))]));
-}
+// Butacas en vivo por función y zona
+const salaDe = (zonaId) => vivo.sala(`${T.obra.id}|${T.off}|${zonaId}`, PLANOS[zonaId]);
+function disponibles() { return Object.fromEntries(ZONAS.map((z) => [z.id, vivo.libres(salaDe(z.id))])); }
+const nombrePuesto = (id) => T.zona === 'palcos' ? `Palco ${'ABCDEFGHIJKL'.indexOf(id[0]) + 1}, puesto ${id.slice(1)}` : id;
+const ordenar = (set) => [...set].sort((a, b) => a[0].localeCompare(b[0]) || a.slice(1) - b.slice(1));
 function asignar() {
-  if (!T.zona || !total()) return '';
-  let s = [...`${T.obra.id}${T.off}${T.zona}`].reduce((a, c) => (a * 17 + c.charCodeAt(0)) >>> 0, 3);
-  const azar = (n) => ((s = (s * 1664525 + 1013904223) >>> 0) % n);
-  const n = total();
-  if (T.zona === 'palcos') return `Palco ${1 + azar(6)} ${azar(2) ? 'derecho' : 'izquierdo'}, puestos ${n > 1 ? `1 al ${n}` : '1'}`;
-  const filas = { platea: 'ABCDEFGHIJKL', 'platea-alta': 'MNOPQRS', balcon: 'TUVWXY' }[T.zona];
-  const fila = filas[azar(filas.length)];
-  const ini = 6 + azar(10);
-  return `Fila ${fila}, butacas ${n > 1 ? `${ini} a ${ini + n - 1}` : ini}`;
+  if (!T.zona || !T.puestos.size) return '';
+  const o = ordenar(T.puestos);
+  if (T.zona === 'palcos') {
+    const pal = [...new Set(o.map((id) => id[0]))];
+    return pal.map((p) => `Palco ${'ABCDEFGHIJKL'.indexOf(p) + 1}, puesto${o.filter((id) => id[0] === p).length > 1 ? 's' : ''} ${o.filter((id) => id[0] === p).map((id) => id.slice(1)).join(', ')}`).join(' · ');
+  }
+  const filas = [...new Set(o.map((id) => id[0]))];
+  return filas.map((f) => `Fila ${f}, butaca${o.filter((id) => id[0] === f).length > 1 ? 's' : ''} ${o.filter((id) => id[0] === f).map((id) => id.slice(1)).join(', ')}`).join(' · ');
+}
+// las mejores juntas: lo más centrado y adelante posible
+function mejores(s, n) {
+  const pl = s.plano, centro = (pl.porFila + 1) / 2;
+  let mejor = null, nota = Infinity;
+  pl.filas.forEach((f, fi) => {
+    for (let i = 1; i + n - 1 <= pl.porFila; i++) {
+      const ids = Array.from({ length: n }, (_, k) => f + (i + k));
+      if (ids.some((id) => s.ocupadas.has(id) || s.ajenas.has(id) || s.eligiendo.has(id))) continue;
+      if (pl.pasillos.some((p) => p > i - 1 && p < i + n - 1)) continue;
+      const v = Math.abs(i + (n - 1) / 2 - centro) * 1.2 + fi * (pl.palcos ? 0.5 : 1.6);
+      if (v < nota) { nota = v; mejor = ids; }
+    }
+  });
+  return mejor || [];
 }
 function cuentas() {
   const lineas = [];
@@ -107,16 +121,17 @@ function pintarPaso() {
 }
 function actualizar() {
   pintarResumen();
-  const ok = [() => T.obra && T.off !== null, () => T.zona && total() > 0, () => $('#form-pago')?.checkValidity()][T.paso]?.() ?? false;
+  const ok = [() => T.obra && T.off !== null, () => T.zona && total() > 0 && T.puestos.size === total(), () => $('#form-pago')?.checkValidity()][T.paso]?.() ?? false;
   const b = $('#taquilla-seguir');
   b.disabled = !ok;
   b.textContent = T.paso === 2 ? `Pagar ${usd(cuentas().total)}` : 'Continuar';
 }
 $('#taquilla-seguir').addEventListener('click', () => {
-  if (T.paso === 2) { T.datos = Object.fromEntries(new FormData($('#form-pago'))); T.codigo = codigo(); T.ubicacion = asignar(); }
+  if (T.paso === 2) { T.datos = Object.fromEntries(new FormData($('#form-pago'))); T.codigo = codigo(); T.ubicacion = asignar(); if (T.sala) vivo.confirmar(T.sala); clearInterval(T.relojApartado); }
+  if (T.paso === 1) vivo.pausar();
   T.paso = Math.min(3, T.paso + 1); pintarPaso();
 });
-$('#taquilla-atras').addEventListener('click', () => { T.paso = Math.max(0, T.paso - 1); pintarPaso(); });
+$('#taquilla-atras').addEventListener('click', () => { if (T.paso === 1) vivo.pausar(); T.paso = Math.max(0, T.paso - 1); pintarPaso(); });
 
 function pasoFuncion(c) {
   c.innerHTML = `<p class="subtitulo">Obra</p>
@@ -129,28 +144,94 @@ function pasoFuncion(c) {
     const f = e.target.closest('[data-off]'); if (f) { T.off = +f.dataset.off; pasoFuncion(c); actualizar(); }
   };
 }
+function vistaZona(id) {
+  const pl = PLANOS[T.zona], imagen = img(T.obra.foto, 900);
+  if (T.zona === 'palcos') {
+    const p = 'ABCDEFGHIJKL'.indexOf(id[0]), izq = p % 2 === 0;
+    const fila = String.fromCharCode(65 + Math.floor(p / 2));
+    return vivo.vista(fila + (izq ? 1 : 18), PLANOS.platea, imagen, `el palco ${p + 1} (${izq ? 'izquierdo' : 'derecho'})`);
+  }
+  if (T.zona === 'balcon') return vivo.vista('L' + Math.round(+id.slice(1) * 18 / 12), PLANOS.platea, imagen, `el balcón, fila ${id[0]}`);
+  if (T.zona === 'platea-alta') return vivo.vista(String.fromCharCode(72 + Math.min(4, 'MNOPQRS'.indexOf(id[0]))) + Math.round(+id.slice(1) * 18 / 20), PLANOS.platea, imagen, `${id} (platea alta)`);
+  return vivo.vista(id, pl, imagen);
+}
 function pasoZona(c) {
   const disp = disponibles();
   if (T.zona && disp[T.zona] === 0) T.zona = null;
+  const s = T.zona ? salaDe(T.zona) : null;
+  if (s && T.sala !== s) { if (T.sala) vivo.apartar(T.sala, []); T.puestos = new Set(); T.apartadoHasta = 0; }
+  T.sala = s;
+  if (s) for (const id of T.puestos) if (s.ocupadas.has(id) || s.ajenas.has(id)) T.puestos.delete(id);
+  const estado = (id) => s.ocupadas.has(id) ? 'ocupada' : (s.ajenas.has(id) || s.eligiendo.has(id)) ? 'apartada' : '';
+  const mapa = () => {
+    const pl = PLANOS[T.zona];
+    if (pl.palcos) return `<div class="palcos-mapa">${pl.filas.map((f, i) => `<div class="palco ${i % 2 ? 'der' : 'izq'}"><b>Palco ${i + 1}</b>${Array.from({ length: 4 }, (_, k) => { const id = f + (k + 1), e = estado(id); return `<button class="butaca ${e}" data-puesto="${id}" aria-label="Palco ${i + 1}, puesto ${k + 1}${e ? ', no disponible' : ''}" aria-pressed="${T.puestos.has(id)}" ${e ? 'disabled' : ''}>${k + 1}</button>`; }).join('')}</div>`).join('')}</div>`;
+    return `<div class="plano"><div class="pantalla escenario-borde">ESCENARIO</div><div class="filas">${pl.filas.map((f) => `<div class="fila"><b>${f}</b>${Array.from({ length: pl.porFila }, (_, i) => {
+      const id = f + (i + 1), e = estado(id), hueco = pl.pasillos.includes(i) ? '<span class="hueco"></span>' : '';
+      return `${hueco}<button class="butaca ${e}" data-puesto="${id}" aria-label="Butaca ${id}${e ? ', no disponible' : ''}" aria-pressed="${T.puestos.has(id)}" ${e ? 'disabled' : ''}>${id}</button>`;
+    }).join('')}<b>${f}</b></div>`).join('')}</div></div>`;
+  };
   const pintar = () => {
+    const d = disponibles();
     c.innerHTML = `<div class="zonas-taquilla">
-      <div><p class="subtitulo">Toca una zona</p>${planoSVG(T.zona, disp)}</div>
-      <div><p class="subtitulo">Zona</p><div class="elige-zona">${ZONAS.map((z) => `<button data-zona="${z.id}" aria-pressed="${T.zona === z.id}" ${disp[z.id] ? '' : 'disabled'}>
-        <span><b>${z.nombre}</b><small>${disp[z.id] ? `Quedan ${disp[z.id]}` : 'Agotada'}</small></span><span class="precio">${usd(precio(T.obra, z))}</span></button>`).join('')}</div>
+      <div><p class="subtitulo">Toca una zona</p>${planoSVG(T.zona, d)}</div>
+      <div><p class="subtitulo">Zona</p><div class="elige-zona">${ZONAS.map((z) => `<button data-zona="${z.id}" aria-pressed="${T.zona === z.id}" ${d[z.id] ? '' : 'disabled'}>
+        <span><b>${z.nombre}</b><small>${d[z.id] ? `Quedan ${d[z.id]}` : 'Agotada'}</small></span><span class="precio">${usd(precio(T.obra, z))}</span></button>`).join('')}</div>
       <p class="subtitulo">Entradas</p>
       ${TIPOS.map((t) => `<div class="cantidad"><div><b>${t.nombre}</b><small>${t.factor < 1 ? '30 % de descuento' : 'Precio completo'}</small></div>
         <div class="paso-num"><button data-menos="${t.id}" aria-label="Quitar ${t.nombre}">−</button><output>${T.cant[t.id]}</output><button data-mas="${t.id}" aria-label="Agregar ${t.nombre}">+</button></div></div>`).join('')}
-      ${T.zona && total() ? `<p class="asignadas">Te asignamos las mejores disponibles: <b>${asignar()}</b>. Juntas, como pediste.</p>` : '<p class="aviso">Elige una zona en el plano o en la lista.</p>'}
-      </div></div>`;
+      </div></div>
+    ${T.zona ? `<div class="vivo-barra" aria-live="polite"><span class="vivo-punto"></span><b>En vivo</b><span id="vivo-libres"></span><span id="vivo-evento" class="vivo-evento"></span></div>
+    <div class="butacas-dos"><div><p class="subtitulo">Elige tus puestos en ${ZONAS.find((z) => z.id === T.zona).nombre.toLowerCase()} <button class="enlace-mejores" data-mejores>Elegir los mejores por mí</button></p>${mapa()}
+      <div class="leyenda"><span><i style="background:#3a2a30"></i>Libre</span><span><i style="background:var(--luz)"></i>Tuyo</span><span><i class="i-apartada"></i>Alguien lo está eligiendo</span><span><i style="background:#1a1012;outline:1px solid #333"></i>Vendido</span></div></div>
+      <div class="vista-caja" id="vista-caja">${vistaZona([...T.puestos].pop() || mejores(s, 1)[0] || PLANOS[T.zona].filas[0] + '1')}</div></div>
+    <p class="aviso" id="aviso-puestos"></p><p class="apartado" id="apartado" hidden></p>` : '<p class="aviso">Elige una zona en el plano o en la lista.</p>'}`;
+    if (T.zona) { const pl = $('.plano', c); if (pl) pl.scrollLeft = (pl.scrollWidth - pl.clientWidth) / 2; refrescar(); }
   };
+  const refrescar = () => {
+    if (!s) return;
+    $$('[data-puesto]', c).forEach((b) => { const id = b.dataset.puesto, e = estado(id); b.classList.toggle('ocupada', e === 'ocupada'); b.classList.toggle('apartada', e === 'apartada'); b.disabled = !!e && !T.puestos.has(id); b.setAttribute('aria-pressed', T.puestos.has(id)); });
+    const enProceso = s.eligiendo.size + s.ajenas.size;
+    const l = $('#vivo-libres'); if (l) l.textContent = `${vivo.libres(s)} de ${s.total} libres en esta zona · ${enProceso ? `${enProceso} puesto${enProceso > 1 ? 's' : ''} en proceso de compra` : 'nadie más eligiendo ahora'}`;
+    const falta = total() - T.puestos.size, a = $('#aviso-puestos');
+    if (a) a.textContent = !total() ? 'Agrega al menos una entrada.' : falta > 0 ? `Te falta${falta > 1 ? 'n' : ''} ${falta} puesto${falta > 1 ? 's' : ''} por elegir.` : falta < 0 ? 'Tienes más puestos que entradas.' : '¡Listo! Tus puestos quedan apartados mientras pagas.';
+    reloj();
+  };
+  const reloj = () => {
+    const p = $('#apartado'); if (!p) return;
+    if (!T.puestos.size) { p.hidden = true; return; }
+    T.apartadoHasta ||= Date.now() + 10 * 60000;
+    const r = Math.max(0, T.apartadoHasta - Date.now());
+    p.hidden = false;
+    p.innerHTML = `<b>${asignar()}</b> apartado${T.puestos.size > 1 ? 's' : ''} para ti por <b>${Math.floor(r / 60000)}:${String(Math.floor(r / 1000) % 60).padStart(2, '0')}</b>. Nadie más los puede tomar.`;
+  };
+  clearInterval(T.relojApartado); T.relojApartado = setInterval(reloj, 1000);
+  T.quitarOyente?.();
+  if (s) {
+    vivo.apartar(s, T.puestos);
+    T.quitarOyente = vivo.escuchar(s, (ev) => {
+      if (!c.isConnected || T.paso !== 1) return;
+      refrescar();
+      ev.ids.forEach((id) => { const b = c.querySelector(`[data-puesto="${id}"]`); if (b) { b.classList.remove('destello'); void b.offsetWidth; b.classList.add('destello'); } });
+      const r = T.zona === 'palcos' ? ev.ids.map(nombrePuesto).join(', ') : vivo.rango(ev.ids);
+      const txt = ev.tipo === 'compra' ? `${ev.quien === 'Otra pestaña' ? 'Otra pestaña' : `Alguien en ${ev.quien}`} compró ${r}` : ev.tipo === 'mira' ? `Alguien está eligiendo ${r}` : ev.tipo === 'suelta' ? `Se liberó ${r}` : `Otra pestaña apartó ${r}`;
+      const el = $('#vivo-evento'); if (el) { el.textContent = txt; el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); }
+    });
+    vivo.animar(s);
+  }
   pintar();
+  c.onmouseover = (e) => { const b = e.target.closest('[data-puesto]:not(:disabled)'); if (b) $('#vista-caja').innerHTML = vistaZona(b.dataset.puesto); };
   c.onclick = (e) => {
-    const z = e.target.closest('[data-zona]'), mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]');
-    if (z && disp[z.dataset.zona]) T.zona = z.dataset.zona;
-    else if (mas && total() < 8 && total() < (disp[T.zona] ?? 8)) T.cant[mas.dataset.mas]++;
-    else if (menos && T.cant[menos.dataset.menos] > 0) T.cant[menos.dataset.menos]--;
+    const z = e.target.closest('[data-zona]'), mas = e.target.closest('[data-mas]'), menos = e.target.closest('[data-menos]'), p = e.target.closest('[data-puesto]'), m = e.target.closest('[data-mejores]');
+    if (z && disponibles()[z.dataset.zona]) { if (T.zona !== z.dataset.zona) { T.zona = z.dataset.zona; return pasoZona(c), actualizar(); } return; }
+    if (mas && total() < 8) { T.cant[mas.dataset.mas]++; $$('.paso-num output', c).forEach((o, i) => { o.textContent = T.cant[TIPOS[i].id]; }); }
+    else if (menos && T.cant[menos.dataset.menos] > 0) { T.cant[menos.dataset.menos]--; while (T.puestos.size > total()) T.puestos.delete([...T.puestos].pop()); $$('.paso-num output', c).forEach((o, i) => { o.textContent = T.cant[TIPOS[i].id]; }); }
+    else if (p && s) { const id = p.dataset.puesto; if (T.puestos.has(id)) T.puestos.delete(id); else { if (estado(id)) return; if (T.puestos.size >= total()) T.cant.adulto++; T.puestos.add(id); $$('.paso-num output', c).forEach((o, i) => { o.textContent = T.cant[TIPOS[i].id]; }); } $('#vista-caja').innerHTML = vistaZona(id); }
+    else if (m && s) { T.puestos = new Set(mejores(s, total())); if (T.puestos.size) $('#vista-caja').innerHTML = vistaZona([...T.puestos][0]); }
     else return;
-    pintar(); actualizar();
+    if (!T.puestos.size) T.apartadoHasta = 0;
+    if (s) vivo.apartar(s, T.puestos);
+    refrescar(); actualizar();
   };
 }
 const METODOS = {

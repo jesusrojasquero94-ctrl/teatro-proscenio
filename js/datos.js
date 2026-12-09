@@ -41,6 +41,14 @@ export const ZONAS = [
   { id: 'balcon', nombre: 'Balcón', detalle: 'Primer piso, vista completa de la puesta', factor: .55, total: 72 },
 ];
 
+// Butacas exactas por zona (las filas de palcos son los palcos 1 a 12, de 4 puestos)
+export const PLANOS = {
+  platea: { filas: 'ABCDEFGHIJKL'.split(''), porFila: 18, pasillos: [5, 13], vip: [] },
+  'platea-alta': { filas: 'MNOPQRS'.split(''), porFila: 20, pasillos: [6, 14], vip: [] },
+  palcos: { filas: 'ABCDEFGHIJKL'.split(''), porFila: 4, pasillos: [], vip: [], palcos: true },
+  balcon: { filas: 'TUVWXY'.split(''), porFila: 12, pasillos: [6], vip: [] },
+};
+
 export const OBRAS = [
   {
     id: 'la-casa-de-las-mareas', titulo: 'La Casa de las Mareas', tipo: 'Drama', duracion: 95, edad: '+14',

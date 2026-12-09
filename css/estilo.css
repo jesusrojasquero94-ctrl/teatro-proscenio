@@ -697,3 +697,68 @@ html.lenis, html.lenis body { height: auto; }
 .intro-teatro .intro-marca span, .intro-teatro .intro-marca i { transition-delay: .9s; }
 .intro-teatro .intro-marca i { transition-delay: 1s; }
 .intro-teatro .intro-marca b { transition-delay: 1.05s; }
+
+/* Butacas exactas */
+.pantalla { width: 82%; margin: 0 auto 26px; height: 34px; border-top: 4px solid var(--luz-2); border-radius: 50% 50% 0 0 / 100% 100% 0 0; text-align: center; font-size: 11px; letter-spacing: .4em; color: var(--tenue); padding-top: 10px; box-shadow: 0 -18px 40px -16px rgba(255, 213, 138, .55); }
+.filas { display: grid; gap: 7px; justify-content: center; min-width: 520px; }
+.fila { display: flex; gap: 5px; align-items: center; }
+.fila > b { width: 18px; font-size: 11px; color: var(--tenue); text-align: center; }
+.butaca { width: 28px; height: 26px; border-radius: 7px 7px 4px 4px; border: 0; background: #3a2a30; cursor: pointer; padding: 0; font-size: 9px; color: transparent; position: relative; transition: background-color .12s, transform .12s; }
+.butaca::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: -3px; height: 4px; border-radius: 2px; background: inherit; filter: brightness(.75); }
+.butaca:hover { background: #5a3c44; transform: translateY(-2px); }
+.butaca.vip { background: #4a1d27; width: 36px; }
+.butaca.vip:hover { background: #6c2a39; }
+.butaca.ocupada { background: #1a1012; cursor: not-allowed; }
+.butaca.ocupada:hover { transform: none; }
+.butaca[aria-pressed="true"] { background: var(--luz); color: #1a1004; }
+.hueco { width: 18px; }
+/* Butacas en vivo */
+.vivo-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 22px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(60, 207, 142, .07); border: 1px solid rgba(60, 207, 142, .25); font-size: 13px; color: var(--tenue); }
+.vivo-barra b { color: var(--exito); letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+.vivo-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--exito); box-shadow: 0 0 0 0 rgba(60, 207, 142, .6); animation: latido 1.6s ease-out infinite; }
+@keyframes latido { 70% { box-shadow: 0 0 0 9px rgba(60, 207, 142, 0); } 100% { box-shadow: 0 0 0 0 rgba(60, 207, 142, 0); } }
+.vivo-evento { flex-basis: 100%; color: var(--texto); font-weight: 600; min-height: 1.4em; }
+.vivo-evento.entra { animation: evento .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes evento { from { opacity: 0; transform: translateY(6px); } }
+.butaca.apartada, .i-apartada { background: repeating-linear-gradient(135deg, #6b4a17 0 4px, #3a2a10 4px 8px) !important; cursor: not-allowed; animation: duda 1.4s ease-in-out infinite; }
+.i-apartada { display: inline-block; animation: none; }
+@keyframes duda { 50% { opacity: .55; } }
+.butaca.ocupada:disabled { cursor: not-allowed; }
+.butaca.destello { animation: destello .9s ease-out; }
+@keyframes destello { 0% { box-shadow: 0 0 0 0 rgba(255, 181, 71, .9); transform: scale(1.25); } 100% { box-shadow: 0 0 0 10px rgba(255, 181, 71, 0); transform: none; } }
+.butacas-dos { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
+.butacas-dos .fila { gap: 4px; }
+.butacas-dos .butaca { width: 23px; height: 22px; }
+.butacas-dos .butaca.vip { width: 23px; }
+.butacas-dos .plano { padding: 18px 8px 10px; }
+@media (max-width: 1100px) { .butacas-dos { grid-template-columns: 1fr; } .butacas-dos .butaca { width: 28px; height: 26px; } .butacas-dos .butaca.vip { width: 36px; } .vista-caja { position: static; margin-top: 4px; max-width: 420px; } }
+.vista-caja { position: sticky; top: 0; margin-top: 46px; }
+.vista { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: radial-gradient(90% 70% at 50% 20%, #1a1520, #040407 70%); border: 1px solid var(--linea); }
+.vista-escena { position: absolute; inset: 0; perspective: 600px; }
+.vista-pantalla { position: absolute; left: 8%; right: 8%; top: 10%; height: 46%; background: #111 center 30% / cover; border-radius: 3px; transform: translate(var(--tx), var(--ty)) scale(var(--s)) rotateY(var(--ry)); transition: transform .45s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 0 60px 10px rgba(255, 213, 138, .18); filter: saturate(1.1); }
+.vista-pantalla::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 40%, rgba(0,0,0,.25)); }
+.vista-filas { position: absolute; inset: 0; pointer-events: none; }
+.vista-filas i { position: absolute; left: -6%; right: -6%; bottom: calc(-4% + (var(--k) - 1) * 9%); height: calc(26% - (var(--k) - 1) * 4.5%); opacity: calc(1 - (var(--k) - 1) * .12);
+  background: radial-gradient(closest-side, #000 60%, transparent 64%) 0 0 / calc(18% - (var(--k) - 1) * 2%) 70% repeat-x, linear-gradient(#000, #000) 0 75% / 100% 40% no-repeat; filter: blur(.4px); }
+.vista-pie { margin: 10px 0 0; font-size: 13px; color: var(--tenue); line-height: 1.45; }
+.vista-pie b { color: var(--texto); }
+.apartado { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: rgba(255, 181, 71, .08); border: 1px solid rgba(255, 181, 71, .25); font-size: 13.5px; color: var(--texto); }
+@media (prefers-reduced-motion: reduce) { .vivo-punto, .butaca.apartada, .butaca.destello, .vivo-evento.entra { animation: none; } }
+
+.escenario-borde { border-top-color: var(--luz); }
+.enlace-mejores { margin-left: 10px; background: none; border: 0; padding: 0; color: var(--luz); font: 700 11px var(--cuerpo); letter-spacing: .08em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-transform: none; }
+.palcos-mapa { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 46px; padding: 18px; border-radius: 16px; background: #0a0507; border: 1px solid var(--linea); }
+.palco { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(216, 180, 106, .05); border: 1px solid rgba(216, 180, 106, .15); }
+.palco.der { flex-direction: row-reverse; }
+.palco > b { font-size: 11px; color: var(--tenue); width: 58px; }
+.palco .butaca { color: #b9a; font-size: 10px; }
+.palco .butaca[aria-pressed="true"] { color: #1a1004; }
+/* en el teatro las zonas son anchas: la vista va debajo del plano */
+.butacas-dos { grid-template-columns: 1fr; }
+.butacas-dos .butaca { width: 21px; height: 20px; }
+.butacas-dos .fila { gap: 3px; }
+.butacas-dos .hueco { width: 12px; }
+.butacas-dos .filas { min-width: 0; }
+.vista-caja { position: static; margin-top: 4px; display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 16px; align-items: center; }
+@media (max-width: 700px) { .vista-caja { grid-template-columns: 1fr; } }
+.palco .butaca { width: 26px; height: 24px; }
