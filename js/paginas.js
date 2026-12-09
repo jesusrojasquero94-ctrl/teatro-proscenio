@@ -72,9 +72,7 @@ const PAGINAS = {
     $('#foto-saludo').innerHTML = foto({ archivo: FOTOS.saludo, ancho: 1400, alt: 'Elenco saludando al final de la función' });
     $('#foto-escuela').innerHTML = foto({ archivo: FOTOS.camerino, ancho: 1000, alt: 'Actriz preparándose en el camerino' });
     $('#foto-alquiler').innerHTML = foto({ archivo: FOTOS.escenario, ancho: 1000, alt: 'Escenario vacío con el telón abierto' });
-    import('./escena.js').then(({ iniciarRecorrido }) => (document.fonts?.ready || Promise.resolve()).then(() =>
-      iniciarRecorrido({ seccion: $('#recorrido'), lienzo: $('#escena'), imagenEscenario: img(destacada.foto, 1600) })))
-      .catch((e) => { console.warn('Recorrido 3D no disponible', e); document.body.classList.add('sin-3d'); });
+    import('./recorrido.js').then(({ iniciarRecorrido }) => iniciarRecorrido($('#recorrido')));
   },
 
   temporada() {

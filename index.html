@@ -37,8 +37,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://images.higgs.ai">
+<link rel="preload" as="image" href="img/fotos/fachada.webp" fetchpriority="high">
 <link rel="stylesheet" href="css/estilo.css">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -62,16 +62,22 @@
 </head>
 <body data-pagina="inicio">
 <main id="contenido">
-<section class="recorrido" id="recorrido" aria-label="Recorrido por el teatro">
+<section class="recorrido" id="recorrido" aria-label="Recorrido por el Teatro Proscenio">
   <div class="recorrido-fijo">
-    <canvas id="escena" aria-hidden="true"></canvas>
+    <div class="tomas" aria-hidden="true">
+      <figure class="toma" data-desde="0" data-hasta=".24"><img src="img/fotos/fachada.webp" alt="" fetchpriority="high" decoding="async"></figure>
+      <figure class="toma" data-desde=".2" data-hasta=".46"><img src="img/fotos/escenario.webp" alt="" decoding="async"></figure>
+      <figure class="toma" data-desde=".42" data-hasta=".68"><img src="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_3KKbbKCHoIoKVE878Rigng0b1Wf%2Fhf_20261207_213959_bb2aa25c-38b2-4ef6-8d93-66ddf1932054.png&amp;w=1600&amp;q=82" alt="" decoding="async"></figure>
+      <figure class="toma toma-final" data-desde=".64" data-hasta="1.01"><img src="https://images.higgs.ai/?default=1&amp;output=webp&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_3KKbbKCHoIoKVE878Rigng0b1Wf%2Fhf_20261207_214008_e9f419c6-a894-49fb-8b96-84ebf2827fe6.png&amp;w=1600&amp;q=82" alt="" decoding="async"></figure>
+    </div>
     <div class="velo"></div>
+    <div class="franja franja-arriba" aria-hidden="true"></div><div class="franja franja-abajo" aria-hidden="true"></div>
     <div class="capitulos">
       <div class="capitulo activo" data-desde="0" data-hasta=".2"><p class="antetitulo">Temporada 2026 – 2027</p><h1>Esta noche,<br><em>función</em></h1><p class="bajada">Desliza y toma asiento.</p></div>
-      <div class="capitulo" data-desde=".22" data-hasta=".44"><h2>Se abre<br>el <em>telón</em></h2><p class="bajada">Teatro, ballet, musicales y comedia en el corazón de Lechería.</p></div>
-      <div class="capitulo" data-desde=".47" data-hasta=".68"><h2>Platea, palco<br>o <em>balcón</em></h2><p class="bajada">Ves el plano, eliges tu zona y la entrada te llega al WhatsApp.</p></div>
-      <div class="capitulo" data-desde=".71" data-hasta=".87"><h2>Silencio,<br><em>por favor</em></h2><p class="bajada">Las luces bajan. Todo lo demás desaparece.</p></div>
-      <div class="capitulo final" data-desde=".89" data-hasta="1.01"><p class="antetitulo">En cartelera</p><h2 id="estreno-titulo"></h2><p class="bajada" id="estreno-bajada"></p>
+      <div class="capitulo" data-desde=".22" data-hasta=".44"><p class="antetitulo">Lechería</p><h2>Se abre<br>el <em>telón</em></h2><p class="bajada">Teatro, ballet, musicales y comedia en el corazón de Lechería.</p></div>
+      <div class="capitulo" data-desde=".47" data-hasta=".66"><p class="antetitulo">480 butacas</p><h2>Platea, palco<br>o <em>balcón</em></h2><p class="bajada">Ves el plano, eliges tu zona y la entrada te llega al WhatsApp.</p></div>
+      <div class="capitulo" data-desde=".69" data-hasta=".86"><p class="antetitulo">Al caer el telón</p><h2>Y al final,<br>el <em>aplauso</em></h2><p class="bajada">Cada función termina con el teatro de pie.</p></div>
+      <div class="capitulo final" data-desde=".88" data-hasta="1.01"><p class="antetitulo">En cartelera</p><h2 id="estreno-titulo"></h2><p class="bajada" id="estreno-bajada"></p>
         <div class="acciones"><button class="boton boton-luz" data-abrir-taquilla="la-casa-de-las-mareas">Comprar entradas</button><a class="boton boton-hueco" href="temporada.html">Ver la temporada</a></div></div>
     </div>
     <div class="progreso" aria-hidden="true"><span id="progreso-barra"></span></div>

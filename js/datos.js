@@ -4,19 +4,22 @@
 
 // Imágenes generadas con Higgsfield (Nano Banana Pro). Se sirven redimensionadas en WebP.
 const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3KKbbKCHoIoKVE878Rigng0b1Wf/';
-export const img = (archivo, ancho = 900) => archivo
-  ? `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(HF + archivo + '.png')}&w=${ancho}&q=80`
-  : '';
+// Las fotos propias (prefijo «f:») viven en img/fotos/ dentro del sitio, en dos tamaños.
+export const img = (archivo, ancho = 900) => {
+  if (!archivo) return '';
+  if (archivo.startsWith('f:')) return `img/fotos/${archivo.slice(2)}${ancho <= 800 ? '-800' : ''}.webp`;
+  return `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(HF + archivo + '.png')}&w=${ancho}&q=80`;
+};
 
 export const FOTOS = {
   sala: 'hf_20261207_214150_f6c2063c-2416-4be4-9fe2-5aa050f7f9ad',
-  escenario: 'hf_20261207_214016_898cfcaa-3fd5-4d85-a972-393a6b2c5229',
+  escenario: 'f:escenario',
   saludo: 'hf_20261207_214008_e9f419c6-a894-49fb-8b96-84ebf2827fe6',
   publico: 'hf_20261207_213959_bb2aa25c-38b2-4ef6-8d93-66ddf1932054',
   bastidores: 'hf_20261207_213955_8b41bdd8-e52e-4e7c-b82e-9262470c16ef',
   camerino: 'hf_20261207_213950_4ada272d-7a84-46a4-b722-e4e8ff1167fe',
   foyer: 'hf_20261208_142143_e0ed2eff-fd58-4076-ad4c-d8e267fba15f',
-  fachada: 'hf_20261208_142646_c47d02e6-a62b-49a8-9800-661faecedb93',
+  fachada: 'f:fachada',
 };
 
 export const TEATRO = {

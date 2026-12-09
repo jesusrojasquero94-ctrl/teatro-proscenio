@@ -50,9 +50,15 @@ button { font: inherit; color: inherit; }
 /* Recorrido */
 .recorrido { position: relative; height: 520vh; }
 .recorrido-fijo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-#escena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.recorrido-respaldo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
-.sin-3d .recorrido-respaldo { opacity: .55; }
+.tomas { position: absolute; inset: 0; background: #000; }
+.toma { position: absolute; inset: 0; margin: 0; opacity: 0; overflow: hidden; will-change: opacity; }
+.toma:first-child { opacity: 1; }
+.toma img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transform-origin: 50% 45%; will-change: transform; filter: saturate(1.05) contrast(1.04); }
+.toma-final img { transform-origin: 50% 40%; }
+.franja { position: absolute; left: 0; right: 0; height: 11vh; background: #000; pointer-events: none; z-index: 2; }
+.franja-arriba { top: 0; transform-origin: top; }
+.franja-abajo { bottom: 0; transform-origin: bottom; }
+.capitulos, .progreso, .pista { z-index: 3; }
 .velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,8,12,.55) 0%, rgba(7,8,12,0) 28%, rgba(7,8,12,0) 55%, rgba(7,8,12,.92) 100%); pointer-events: none; }
 .capitulos { position: absolute; inset: 0; pointer-events: none; }
 .capitulo { position: absolute; left: clamp(20px, 6vw, 88px); bottom: clamp(70px, 14vh, 150px); max-width: 640px; opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -318,6 +324,7 @@ input:focus, select:focus { outline: none; border-color: var(--luz); box-shadow:
   html { scroll-behavior: auto; }
   .recorrido { height: auto; }
   .recorrido-fijo { position: relative; }
+  .franja { display: none; }
   .capitulo { transition: none; }
   *, *::before, *::after { animation: none !important; }
 }
@@ -335,7 +342,10 @@ input:focus, select:focus { outline: none; border-color: var(--luz); box-shadow:
 .boleto .codigo { font: 700 16px/1 var(--cuerpo); letter-spacing: .14em; }
 .afiche-generado span { font: 700 clamp(28px, 2.8vw, 40px)/1 var(--display); text-transform: none; }
 .afiche-generado::before { background: radial-gradient(100% 60% at 50% 0%, var(--c3) 0%, transparent 50%), radial-gradient(90% 70% at 50% 100%, var(--c2) 0%, transparent 75%), var(--c1); }
-.velo { background: linear-gradient(180deg, rgba(12,5,7,.5) 0%, rgba(12,5,7,0) 28%, rgba(12,5,7,0) 55%, rgba(12,5,7,.92) 100%); }
+.velo { background:
+  linear-gradient(90deg, rgba(12,5,7,.8) 0%, rgba(12,5,7,.35) 38%, rgba(12,5,7,0) 62%),
+  linear-gradient(180deg, rgba(12,5,7,.6) 0%, rgba(12,5,7,0) 24%, rgba(12,5,7,0) 52%, rgba(12,5,7,.94) 100%),
+  radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%); }
 .ficha[aria-pressed="true"] { background: var(--luz); border-color: var(--luz); color: #1d1206; }
 
 /* Obras */
