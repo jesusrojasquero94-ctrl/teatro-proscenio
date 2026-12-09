@@ -48,7 +48,7 @@ button { font: inherit; color: inherit; }
 .barra .boton { min-height: 40px; padding: 0 18px; font-size: 14px; }
 
 /* Recorrido */
-.recorrido { position: relative; height: 520vh; }
+.recorrido { position: relative; height: 680vh; }
 .recorrido-fijo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .tomas { position: absolute; inset: 0; background: #000; }
 .toma { position: absolute; inset: 0; margin: 0; opacity: 0; overflow: hidden; will-change: opacity; }
