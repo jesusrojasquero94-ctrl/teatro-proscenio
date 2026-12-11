@@ -1,27 +1,32 @@
-# Teatro Proscenio (demo)
+# teatro.qiuagency.com · Proscenio
+Concepto de Qiu Agency: la cartelera de teatro de Caracas con salas recreadas en 3D. **No oficial**: no vende entradas ni pide datos.
 
-Sitio de muestra para teatros y salas culturales: recorrido 3D guiado por el scroll (del balcón a la platea, el telón se abre y los cañones iluminan el escenario), temporada, calendario de funciones, plano por zonas, compra de entradas con asignación de puestos, abonos, escuela y alquiler de espacios.
+Es la misma experiencia que hicimos para cine.qiuagency.com (sala 3D guiada por el scroll, «siéntate antes de elegir», vista desde cada butaca y recorrido de compra de muestra), adaptada al teatro: escenario con boca, telón y foso en lugar de pantalla, fechas reales por función y precios por localidad.
 
-Sitio: https://teatro.qiuagency.com
+- `index.html`: el sitio. Sus archivos están en `concepto/`.
+- Las demás páginas `.html` solo redirigen enlaces antiguos.
 
-Es una demostración. Las obras, compañías, fechas, precios y pagos son inventados; no se venden entradas ni se procesan pagos.
+## Cartelera (consultada el 11 de diciembre de 2026)
+| Función | Sala | Fechas | Fuente |
+|---|---|---|---|
+| El Cascanueces · 30 aniversario | Ríos Reyna, Teresa Carreño | 11 (agotada), 12, 13, 16 al 20 dic · 11:00 a. m. y 5:00 p. m. | MakeTicket |
+| Sonidos de Nuestra Navidad | José Félix Ribas | 12 dic · 3:00 p. m. | Otilca, El Estímulo, Alba Ciudad |
+| Una tarde vienesa en Caracas | José Félix Ribas | 13 dic · 4:00 p. m. | AVN |
+| Camino a Belén | José Félix Ribas | 18 y 19 dic · 7:00 p. m. | AVN, AlbertoNews |
+| La Cenicienta y el Príncipe Vanidoso | Teatro Trasnocho | 12 y 13 dic · 3:00 p. m. | Agenda Cultural CCS |
+
+Los precios de El Cascanueces por localidad son los de MakeTicket (en dólares de referencia); en el plano se asignan a la platea de forma aproximada. La ocupación es de muestra.
 
 ## Cómo está hecho
-- Estático, sin compilación: `index.html`, `css/`, `js/` y `vendor/` (three.js y el generador de QR, versión fija).
-- `js/datos.js`: teatro, zonas, obras, fechas (contadas desde hoy, para que siempre haya funciones próximas), escuela, abonos y espacios.
-- `js/escena.js`: escena three.js del recorrido. Sin WebGL o con menos movimiento, portada fija.
-- Las reservas de prueba van al WhatsApp de QIU (`TEATRO.whatsapp`).
+- `concepto/app.js` sale de `fuente/teatro-src.js` (versión legible) con esbuild; incluye three.js r170.
+- El video de El Cascanueces se incrusta desde el canal oficial del Teatro Teresa Carreño en YouTube. Las demás escenas (`concepto/video/*.mp4`) son ambientaciones hechas con las fotos generadas de la versión anterior del sitio; su sonido (`concepto/sonido/*.mp3`) es sintetizado.
+- Para reconstruir: `npx esbuild fuente/teatro-src.js --minify --charset=ascii --target=es2020 --outfile=concepto/app.js`.
+- Para cambiar la cartelera: los datos están al inicio de `teatro-src.js` (`Fe`: funciones con `fechas`, `sala`, `precio` o `zonas`; `en`: las tres salas en 3D).
 
-## Páginas
-`index.html` (recorrido 3D), `temporada.html`, `obra.html?id=…`, `calendario.html`, `sala.html`, `abonos.html`, `escuela.html`, `alquiler.html`, `visita.html`. La barra, el pie y la taquilla salen de `js/comun.js` y `js/taquilla.js`; el contenido de cada página, de `js/paginas.js`.
-
-## Imágenes (Higgsfield)
-Todas las fotos se generaron con Higgsfield (Nano Banana Pro) en la cuenta de QIU. En `js/datos.js` cada película, obra o sala tiene el nombre de su archivo (`hf_…`); el sitio las pide redimensionadas en WebP al servicio de imágenes de Higgsfield. Si una foto no carga, se dibuja un afiche de respaldo con la paleta de la película u obra. No borres esas imágenes de la biblioteca de Higgsfield: el sitio las usa.
+## Compartir y SEO
+`concepto/compartir.jpg` (1200 × 630) es la miniatura al compartir. `index.html` lleva descripción, Open Graph, Twitter, canónica, datos estructurados (eventos de schema.org), favicons SVG, PNG e ICO, ícono de iPhone, `site.webmanifest`, `sitemap.xml` y `robots.txt`.
 
 ## Publicación
 GitHub Pages desde `main`. Dominio en `CNAME`; en GoDaddy, CNAME `teatro` → `jesusrojasquero94-ctrl.github.io`.
 
 Sitio desarrollado por Qiu Agency, de Qiu Capital Group C.A. RIF: J508801920.
-
-## Compartir y SEO
-`img/og.jpg` (1200 × 630) es la miniatura que aparece al compartir el enlace en WhatsApp, Instagram, Facebook o X. Cada página lleva sus etiquetas Open Graph y Twitter, URL canónica, favicon en SVG, PNG e ICO, ícono para iPhone (`apple-touch-icon.png`), `site.webmanifest`, `sitemap.xml`, `robots.txt` y datos estructurados de schema.org en el inicio. `404.html` es la página de error.
