@@ -53,7 +53,8 @@
         paso: 1.02,
         sube: 0.27,
         primera: 6.6,
-        pantalla: 15,
+        pantalla: 12.5,
+        hondo: 5,
         curva: 0.01,
         estilo: "palcos",
         tela: 0x8e1424,
@@ -75,7 +76,8 @@
         paso: 1,
         sube: 0.3,
         primera: 4.4,
-        pantalla: 10.4,
+        pantalla: 9.2,
+        hondo: 3.8,
         curva: 0.034,
         estilo: "piramides",
         tela: 0x6c1a26,
@@ -97,7 +99,8 @@
         paso: 1.06,
         sube: 0.33,
         primera: 4.3,
-        pantalla: 9.6,
+        pantalla: 8.2,
+        hondo: 3.5,
         estilo: "telon",
         tela: 0xb0142c,
         centro: [3, 6],
@@ -25217,6 +25220,7 @@ void main() {
       return ((s.colorSpace = fe), (s.anisotropy = 8), s);
     },
     kg = [
+      "F",
       "esc",
       "s",
       "p",
@@ -25379,9 +25383,10 @@ void main() {
           r = (this.esc = new zr());
         r.background = new Tt(263173);
         let a = t.primera + (t.filas - 1) * t.paso + 2.6,
-          o = Math.max(s.anchoFila + 3.4, t.pantalla + 4.6),
+          o = Math.max(s.anchoFila + 3.4, t.pantalla + 7.2),
           c = o / 2,
-          l = Math.max(s.yP + s.altoP / 2 + 2.2, (t.filas - 1) * t.sube + 4.2);
+          l = Math.max(s.yP + s.altoP / 2 + 2.9, (t.filas - 1) * t.sube + 4.4),
+          F = (this.F = t.hondo ?? 4);
         ((this.dim = { fondoZ: a, mx: c, techo: l }),
           (this.emisivos = []),
           (this.puntos = []));
@@ -25400,7 +25405,7 @@ void main() {
             [t.pantalla * 0.27, 1],
           ].map(([C]) => {
             let w = new Ps(16777215, 60, 0, 1.55);
-            return (w.position.set(C, s.yP + 0.4, 1.5), r.add(w), w);
+            return (w.position.set(C * 0.9, s.yP + s.altoP * 0.45, -F * 0.4), r.add(w), w);
           })));
         let u = h(
           { palcos: 0x2a1d17, piramides: 0x3d2a1c, telon: 0x4a2119 }[t.estilo],
@@ -25444,7 +25449,7 @@ void main() {
           }
         }
         let g = h(394759, 1);
-        d(new Je(o, l + 1), g, 0, l / 2, -0.35);
+        d(new Je(o, l + 1), g, 0, l / 2, -F - 0.8);
         let _ = new Je(t.pantalla, s.altoP, 40, 1),
           m = _.attributes.position;
         for (let C = 0; C < m.count; C++) {
@@ -25452,7 +25457,7 @@ void main() {
           m.setZ(C, 0);
         }
         ((this.matP = new Ye({ color: 1118481, toneMapped: !1 })),
-          d(_, this.matP, 0, s.yP, -0.2));
+          d(_, this.matP, 0, s.yP, -F));
         let p = new ye(
           new Je(t.pantalla * 1.5, s.altoP * 1.75),
           new Ye({
@@ -25475,7 +25480,7 @@ void main() {
             opacity: 0.22,
           }),
         );
-        (p.position.set(0, s.yP, -0.3),
+        (p.position.set(0, s.yP, -F - 0.1),
           r.add(p),
           (this.halo = p),
           this.escenario(r, t, s, o, l, h, d));
@@ -25516,37 +25521,89 @@ void main() {
           this.medir());
       }
       escenario(r, t, s, o, l, h, d) {
-        let W = t.pantalla / 2,
-          top = s.yP + s.altoP / 2,
-          cw = 1.05,
-          px = W + cw + 0.55,
-          piso = h(0x3b2416, 0.62);
-        d(new pe(t.pantalla + 2 * cw + 2.2, 1.0, 2.9), piso, 0, 0.5, 1.05);
-        d(new pe(t.pantalla + 2 * cw + 2.2, 0.98, 0.04), h(0x050403, 1), 0, 0.49, 2.52);
+        let F = this.F,
+          W = t.pantalla / 2,
+          piso = 1.0,
+          Wo = W + 1.7,
+          Ho = s.altoP + 2.3,
+          top = piso + Ho,
+          ancho = o / 2,
+          madera = new Is({ color: 0x5a3720, roughness: 0.42, metalness: 0.05 }),
+          negro = h(0x070606, 1),
+          muro = h(0x1b1310, 0.9);
+        // piso del escenario (proscenio + escena profunda) y su frente
+        d(new pe(Wo * 2 + 2.4, piso, F + 2.9), madera, 0, piso / 2, (2.1 - F - 0.8) / 2);
+        d(new pe(Wo * 2 + 2.4, piso - 0.02, 0.04), negro, 0, piso / 2, 2.12);
         let foso = new Ye({ color: 0xffb46a });
-        (this.emisivos.push([foso, foso.color.clone(), 0.35, 0.9]),
-          d(new pe(t.pantalla + 2 * cw + 2, 0.03, 0.03), foso, 0, 1.0, 2.5));
-        let marco = h(0x120d0a, 0.85),
-          alto = top + 1.05;
-        for (let k of [-1, 1]) d(new pe(1.1, alto, 0.7), marco, k * px, alto / 2, 0.05);
-        d(new pe(2 * px + 1.1, alto + 1.4 - (top + 0.75), 0.7), marco, 0, (top + 0.75 + alto + 1.4) / 2, 0.05);
-        let filo = new Ye({ color: 0xffd9a3 });
-        this.emisivos.push([filo, filo.color.clone(), 0.18, 0.55]);
-        for (let k of [-1, 1]) d(new pe(0.04, top + 0.7, 0.04), filo, k * (px - 0.57), (top + 0.7) / 2 + 0.02, 0.42);
-        d(new pe(2 * px - 1.1, 0.04, 0.04), filo, 0, top + 0.73, 0.42);
-        let tela = new Is({ color: 0x7d0f1c, roughness: 0.78 });
-        ((tela.emissive = new Tt(0x2a0306)), this.emisivos.push([tela, "e", 0.25, 0.9]));
-        let cortina = (ancho, altoC, x, y, z, ondas) => {
-          let g = new Je(ancho, altoC, ondas * 6, 1),
+        (this.emisivos.push([foso, foso.color.clone(), 0.3, 0.85]),
+          d(new pe(Wo * 2 + 2.2, 0.025, 0.025), foso, 0, piso + 0.012, 2.1));
+        // muro de la boca de escena
+        d(new pe(ancho - Wo, l + 1, 0.7), muro, -(ancho + Wo) / 2, (l + 1) / 2, 0);
+        d(new pe(ancho - Wo, l + 1, 0.7), muro, (ancho + Wo) / 2, (l + 1) / 2, 0);
+        d(new pe(Wo * 2, l + 1 - top, 0.7), muro, 0, (l + 1 + top) / 2, 0);
+        let oro = new Is({ color: 0xb8893f, roughness: 0.35, metalness: 0.75 });
+        ((oro.emissive = new Tt(0x2a1a06)), this.emisivos.push([oro, "e", 0.4, 1.1]));
+        for (let k of [-1, 1]) d(new pe(0.22, Ho + 0.11, 0.12), oro, k * (Wo + 0.11), piso + Ho / 2, 0.36);
+        d(new pe(Wo * 2 + 0.44, 0.22, 0.12), oro, 0, top + 0.11, 0.36);
+        // patas y bambalinas negras
+        for (let k = 1; k <= 3; k++) {
+          let z = -(F * k) / 3.4,
+            x0 = W + 0.25 + k * 0.12;
+          for (let sg of [-1, 1]) d(new pe(Wo + 1.2 - x0, Ho, 0.05), negro, sg * (x0 + (Wo + 1.2 - x0) / 2), piso + Ho / 2, z);
+          d(new pe(Wo * 2 + 2.4, 0.75, 0.05), negro, 0, top - 0.3 - k * 0.12, z + 0.03);
+        }
+        for (let sg of [-1, 1]) d(new pe(0.05, Ho + 1, F + 1), negro, sg * (Wo + 1.2), piso + Ho / 2, -F / 2);
+        d(new pe(Wo * 2 + 2.4, 0.05, F + 1), negro, 0, top + 0.2, -F / 2);
+        // telon de boca rojo, recogido a los lados
+        let tela = new Is({ color: 0x8a0f1e, roughness: 0.72 });
+        ((tela.emissive = new Tt(0x3a0408)), this.emisivos.push([tela, "e", 0.3, 1]));
+        let cortina = (sg) => {
+          let ondas = 9,
+            g = new Je(1, Ho, ondas * 8, 40),
             q = g.attributes.position;
-          for (let b = 0; b < q.count; b++) {
-            let x0 = q.getX(b);
-            q.setZ(b, Math.sin(((x0 + ancho / 2) / ancho) * ondas * Math.PI * 2) * 0.09);
+          for (let i = 0; i < q.count; i++) {
+            let u = q.getX(i) + 0.5,
+              v = q.getY(i) / Ho + 0.5,
+              nudo = 0.34,
+              ab =
+                v > nudo
+                  ? 0.5 + 0.9 * Math.pow((v - nudo) / (1 - nudo), 0.8)
+                  : 0.5 + 0.55 * Math.pow((nudo - v) / nudo, 1.3),
+              x = sg * (Wo - u * ab * 1.35),
+              pl = Math.sin(u * ondas * Math.PI * 2) * (0.06 + 0.07 * (1 - Math.abs(v - nudo)));
+            (q.setX(i, x), q.setY(i, piso + v * Ho), q.setZ(i, -0.45 + pl - u * 0.05));
           }
-          return (g.computeVertexNormals(), d(g, tela, x, y, z));
+          return (g.computeVertexNormals(), d(g, tela, 0, 0, 0));
         };
-        for (let k of [-1, 1]) cortina(cw + 0.35, top + 0.6, k * (W + cw / 2 + 0.2), (top + 0.6) / 2 + 0.02, -0.05, 7);
-        cortina(2 * px - 1.1, 0.62, 0, top + 0.36, 0.0, 26);
+        (cortina(-1), cortina(1));
+        for (let sg of [-1, 1]) {
+          let lazo = d(new pe(0.5, 0.07, 0.3), oro, sg * (Wo - 0.75), piso + Ho * 0.34, -0.38);
+          lazo.rotation.z = sg * 0.25;
+        }
+        // bambalinon con caidas
+        let n2 = 5,
+          g2 = new Je(Wo * 2, 1.0, n2 * 24, 8),
+          q2 = g2.attributes.position;
+        for (let i = 0; i < q2.count; i++) {
+          let u = q2.getX(i) / (Wo * 2) + 0.5,
+            v = q2.getY(i) / 1.0 + 0.5,
+            caida = Math.abs(Math.sin(u * n2 * Math.PI)) * 0.34 * (1 - v);
+          (q2.setY(i, top - 1.0 + v * 1.0 - caida + 0.05),
+            q2.setZ(i, -0.36 + Math.sin(u * n2 * 8 * Math.PI) * 0.05 + Math.sin(u * n2 * Math.PI) * 0.12 * (1 - v)));
+        }
+        (g2.computeVertexNormals(), d(g2, tela, 0, 0, 0));
+        // haces de luz de escena
+        let haz = new Ye({ color: 0xffd49a, transparent: !0, opacity: 0.055, blending: Wi, depthWrite: !1, side: an });
+        for (let [x, z, ang] of [
+          [-W * 0.55, -F * 0.35, 0.18],
+          [W * 0.55, -F * 0.35, -0.18],
+          [0, -F * 0.6, 0],
+        ]) {
+          let alto = top - piso - 0.2,
+            cono = d(new $r(0.08, 1.15, alto, 28, 1, !0), haz, x, piso + alto / 2, z);
+          cono.rotation.z = ang;
+        }
+        this.punto(r, 0xffcf9a, 0, top - 0.5, -F * 0.3, 9);
       }
       pared_telon(t, { mx: e, techo: n, fondoZ: s, std: r, pon: a }) {
         let o = s + 0.4,
@@ -25947,7 +26004,7 @@ void main() {
         ]) {
           if (
             (r
-              .set(o, this.p.yP + c, -0.2, 1)
+              .set(o, this.p.yP + c, -this.F, 1)
               .applyMatrix4(this.cam.matrixWorldInverse)
               .applyMatrix4(this.cam.projectionMatrix),
             r.w <= 0.1)
@@ -26487,7 +26544,7 @@ void main() {
         return {
           x: s,
           y: n,
-          z: e - 0.2,
+          z: e - this.s3.F,
           yaw: 0,
           pitch: 0,
           fov: (2 * Math.atan((o * a) / r / 2 / e) * 180) / Fs,
@@ -26517,7 +26574,7 @@ void main() {
         let t = this.hE;
         return this.frente(
           { w: Math.min(t.w, t.h * 1.9), cx: t.x + t.w / 2, cy: t.y + t.h / 2 },
-          this.s3.dim.fondoZ + 4.2,
+          this.s3.dim.fondoZ + 4.2 + this.s3.F,
           this.p.yP + 1.5,
         );
       }
@@ -26531,7 +26588,7 @@ void main() {
             cx: t.left + t.width / 2,
             cy: t.top - n + t.height / 2,
           },
-          13.5,
+          12.5 + this.s3.F,
           this.p.yP - 0.2,
         );
       }
@@ -26554,7 +26611,7 @@ void main() {
           d = [];
         for (let w of [-1, 1])
           for (let A of [-1, 1]) {
-            let R = o.worldToLocal(new I(w * c, this.p.yP + A * l, 0.2));
+            let R = o.worldToLocal(new I(w * c, this.p.yP + A * l, -this.s3.F));
             (h.push(R.x / -R.z), d.push(R.y / -R.z));
           }
         let [u, f, g, _] = [
